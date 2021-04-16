@@ -35,7 +35,7 @@ The Tiny Machine Emulator
 
 USAGE
 
-  ./tm.scm [options] [TM_FILE [CLI_ARG ...]]
+  ./tiny-machine.scm [options] [TM_FILE [CLI_ARG ...]]
 
 OPTIONS
 
