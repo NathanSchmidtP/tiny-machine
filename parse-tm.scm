@@ -70,7 +70,7 @@ erroneous <-- (! NL .) * NL
       #f))
 
 (define (instruction->address-value-pair i)
-  (cons (cadr (memq 'address (cdr i))) (cdr i)))
+  (cons (cadr (assq 'address (cdr i))) (cdr i)))
 
 (define (tm-program->address-value-pairs p)
   (map instruction->address-value-pair
