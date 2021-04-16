@@ -80,6 +80,16 @@ OPTIONS
 	 (DMEM-ERR #f)
 	 (ZERO-DIV #f))
     (DMEM 'write 0 (1- (DMEM 'length)))
+    (unless (null? non-option-args)
+      (let write-args-to-DMEM
+	  ((argc 1)
+	   (argv (cdr non-option-args)))
+	(unless (or (null? argv) (> argc (1- (DMEM 'length))))
+	  (let ((number-in (false-if-exception (string->number (car argv)))))
+	    (if (and number-in (exact-integer? number-in))
+		(begin (DMEM 'write argc number-in)
+		       (write-args-to-DMEM (1+ argc) (cdr argv)))
+		(write-args-to-DMEM argc (cdr argv)))))))
     (when input-tm-file
       (for-each (lambda (i) (IMEM 'write (car i) (cdr i)))
 		(tm-program->address-value-pairs input-tm-file)))
