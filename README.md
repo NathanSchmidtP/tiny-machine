@@ -16,7 +16,7 @@ in his book
 
 #### Program Usage and Information
 
-`-h, --help`        Show this help message.
+`-h, --help`        Show a help message.
 
 ####  Modifying Default Memory Constraints
 
