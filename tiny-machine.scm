@@ -97,14 +97,18 @@ OPTIONS
     (when help-flag (display-help))
 
     (when input-tm-file
-      (while
-       (not (or HALT IMEM-ERR DMEM-ERR ZERO-DIV))
-       (match
-	(fetch-execute-cycle IMEM DMEM REGS index-pc)
-	('HALT (set! HALT #t) (display "PROGRAM HALTED\n"))
-	('IMEM-ERR (set! IMEM-ERR #t) (display "IMEM ACCESS ERROR\n"))
-	('DMEM-ERR (set! DMEM-ERR #t) (display "DMEM ACCESS ERROR\n"))
-	('ZERO-DIV (set! ZERO-DIV #t) (display "ZERO DIVISION ERROR\n"))
-	(_ #t))))))
+      (catch
+       'DMEM-ERR
+       (lambda ()
+	 (while
+	  (not (or HALT IMEM-ERR DMEM-ERR ZERO-DIV))
+	  (match
+	   (fetch-execute-cycle IMEM DMEM REGS index-pc)
+	   ('HALT (set! HALT #t) (display "PROGRAM HALTED\n"))
+	   ('IMEM-ERR (set! IMEM-ERR #t) (display "IMEM ACCESS ERROR\n"))
+	   ('DMEM-ERR (set! DMEM-ERR #t) (display "DMEM ACCESS ERROR\n"))
+	   ('ZERO-DIV (set! ZERO-DIV #t) (display "ZERO DIVISION ERROR\n"))
+	   (_ #t))))
+       tm-memory-error-handler))))
 
 (tiny-machine)

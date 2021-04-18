@@ -23,14 +23,16 @@
 	 (expt 2 N)
 	 0)))
 
-(define (make-memory memory-length initial-value write-func)
+(define (make-memory memory-length initial-value write-func error-key)
   (define memory-vec
     (make-vector memory-length initial-value))
   (define (bound-error? address) (or (> 0 address) (<= memory-length address)))
   (define (read-memory address)
-    (false-if-exception (vector-ref memory-vec address)))
+    (when (bound-error? address) (throw error-key address))
+    (vector-ref memory-vec address))
   (define (write-memory address value)
-    (false-if-exception (vector-set! memory-vec address (write-func value))))
+    (when (bound-error? address) (throw error-key address))
+    (vector-set! memory-vec address (write-func value)))
   (lambda memory-operation
     (match
      memory-operation
@@ -46,13 +48,22 @@
 		 (r1 0)
 		 (r2 0)
 		 (r3 0))
-	       values))
+	       values
+	       'IMEM-ERR))
 
 (define (make-data-memory memory-length memory-width)
   (make-memory memory-length
 	       0
-	       (lambda (v) (artificial-overflow v memory-width))))
+	       (lambda (v) (artificial-overflow v memory-width))
+	       'DMEM-ERR))
+
+(define (tm-memory-error-handler error-key address)
+  (display error-key (current-error-port))
+  (display " at address " (current-error-port))
+  (display address (current-error-port))
+  (newline (current-error-port)))
 
 (export artificial-overflow
 	make-instruction-memory
-	make-data-memory)
+	make-data-memory
+	tm-memory-error-handler)
