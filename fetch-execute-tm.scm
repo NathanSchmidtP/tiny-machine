@@ -39,9 +39,8 @@
    ('ADD (regs 'write (R1) (+ (regs 'read (R2)) (regs 'read (R3)))))
    ('SUB (regs 'write (R1) (- (regs 'read (R2)) (regs 'read (R3)))))
    ('MUL (regs 'write (R1) (* (regs 'read (R2)) (regs 'read (R3)))))
-   ('DIV (if (= 0 (regs 'read (R3)))
-	     'ZERO-DIV
-	     (regs 'write (R1) (/ (regs 'read (R2)) (regs 'read (R3))))))
+   ('DIV (when (= 0 (regs 'read (R3))) (throw 'tm-error 'ZERO-DIV instruction))
+	 (regs 'write (R1) (/ (regs 'read (R2)) (regs 'read (R3)))))
    ('HALT 'HALT)
    ('LDC (regs 'write (R1) (OFFSET)))
    ('LDA (regs 'write (R1) (ADDRESS)))
@@ -52,6 +51,14 @@
    ('JLT (when   (<  (regs 'read (R1)) 0) (regs 'write PC (ADDRESS))))
    ('JLE (when   (<= (regs 'read (R1)) 0) (regs 'write PC (ADDRESS))))
    ('JGT (when   (>  (regs 'read (R1)) 0) (regs 'write PC (ADDRESS))))
-   ('JGE (when   (>= (regs 'read (R1)) 0) (regs 'write PC (ADDRESS))))))
+   ('JGE (when   (>= (regs 'read (R1)) 0) (regs 'write PC (ADDRESS)))))
+  (i 'opcode))
 
-(export fetch-execute-cycle)
+(define (tm-zero-div-error-handler error-key error-info)
+  (display (car error-info) (current-error-port))
+  (display " at instruction " (current-error-port))
+  (display (cadr error-info) (current-error-port))
+  (newline (current-error-port)))
+
+(export fetch-execute-cycle
+	tm-zero-div-error-handler)
