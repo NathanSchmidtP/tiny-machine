@@ -25,6 +25,7 @@
  (parse-tm)
  (memory-tools-tm)
  (fetch-execute-tm)
+ (driver-tm-go)
  (ice-9 match)
  (ice-9 getopt-long))
 
@@ -75,7 +76,13 @@ OPTIONS
 	 (non-option-args (option-ref options '() #f))
 	 (input-tm-file (and (not (null? non-option-args))
 			     (read-tm-file (car non-option-args)))))
+    (define (step-tm)
+      (catch 'tm-error
+	     (lambda () (fetch-execute-cycle IMEM DMEM REGS index-pc))
+	     (lambda (key . args) args)))
+
     (DMEM 'write 0 (1- (DMEM 'length)))
+
     (unless (null? non-option-args)
       (let write-args-to-DMEM
 	  ((argc 1)
@@ -86,23 +93,13 @@ OPTIONS
 		(begin (DMEM 'write argc number-in)
 		       (write-args-to-DMEM (1+ argc) (cdr argv)))
 		(write-args-to-DMEM argc (cdr argv)))))))
+
     (when input-tm-file
       (for-each (lambda (i) (IMEM 'write (car i) (cdr i)))
 		(tm-program->address-value-pairs input-tm-file)))
 
     (when help-flag (display-help))
 
-    (when input-tm-file
-      (while
-       #t
-       (match
-	(catch 'tm-error
-	       (lambda () (fetch-execute-cycle IMEM DMEM REGS index-pc))
-	       (lambda (key . args) (car args)))
-	('HALT (display "PROGRAM HALTED\n") (break))
-	('IMEM-ERR (display "IMEM-ERR\n") (break))
-	('DMEM-ERR (display "DMEM-ERR\n") (break))
-	('ZERO-DIV (display "ZERO-DIV\n") (break))
-	(_ (continue)))))))
+    (when input-tm-file (tm-go step-tm))))
 
 (tiny-machine)
