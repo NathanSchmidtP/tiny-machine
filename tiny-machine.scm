@@ -26,6 +26,7 @@
  (memory-tools-tm)
  (fetch-execute-tm)
  (driver-tm-go)
+ (driver-tm-interactive)
  (ice-9 match)
  (ice-9 getopt-long))
 
@@ -43,6 +44,8 @@ OPTIONS
   Program usage and information: 
   -h, --help        Show this help message.
 
+  -i, --interactive Run TM interactively.
+
   Modifying the default memory constraints:
   --length-imem     Number of words allocated for instruction memory.
   --length-dmem     Number of words allocated for data memory.
@@ -55,7 +58,8 @@ OPTIONS
 "))
   (define (str->num? s) (string-every char-set:digit s))
   (let* ((option-spec
-	  `((help   (value #f) (single-char #\h))
+	  `((help        (value #f) (single-char #\h))
+	    (interactive (value #f) (single-char #\i))
 	    (length-imem (value #t) (predicate ,str->num?))
 	    (length-dmem (value #t) (predicate ,str->num?))
 	    (length-regs (value #t) (predicate ,str->num?))
@@ -63,7 +67,8 @@ OPTIONS
 	    (width-regs  (value #t) (predicate ,str->num?))
 	    (pc-index    (value #t) (predicate ,str->num?))))
 	 (options (getopt-long (command-line) option-spec))
-	 (help-flag   (option-ref options 'help #f))
+	 (help-flag        (option-ref options        'help #f))
+	 (interactive-flag (option-ref options 'interactive #f))
 	 (imem-length (string->number (option-ref options 'length-imem "1024")))
 	 (dmem-length (string->number (option-ref options 'length-dmem "1024")))
 	 (regs-length (string->number (option-ref options 'length-regs    "8")))
@@ -100,6 +105,9 @@ OPTIONS
 
     (when help-flag (display-help))
 
-    (when input-tm-file (tm-go step-tm))))
+    (when input-tm-file
+      (if interactive-flag
+	  (tm-interactive step-tm IMEM DMEM REGS index-pc)
+	  (tm-go step-tm)))))
 
 (tiny-machine)
