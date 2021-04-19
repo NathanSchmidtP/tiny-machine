@@ -74,11 +74,7 @@ OPTIONS
 	 (REGS (make-data-memory regs-length regs-width))
 	 (non-option-args (option-ref options '() #f))
 	 (input-tm-file (and (not (null? non-option-args))
-			     (read-tm-file (car non-option-args))))
-	 (HALT     #f)
-	 (IMEM-ERR #f)
-	 (DMEM-ERR #f)
-	 (ZERO-DIV #f))
+			     (read-tm-file (car non-option-args)))))
     (DMEM 'write 0 (1- (DMEM 'length)))
     (unless (null? non-option-args)
       (let write-args-to-DMEM
@@ -97,20 +93,16 @@ OPTIONS
     (when help-flag (display-help))
 
     (when input-tm-file
-      (catch
-       'tm-error
-       (lambda ()
-	 (while
-	  (not (or HALT IMEM-ERR DMEM-ERR ZERO-DIV))
-	  (match
-	   (fetch-execute-cycle IMEM DMEM REGS index-pc)
-	   ('HALT (set! HALT #t) (display "PROGRAM HALTED\n"))
-	   (_ #t))))
-       (lambda (key . args)
-	 (match
-	  (car args)
-	  ('IMEM-ERR (set! IMEM-ERR #t) (tm-memory-error-handler key args))
-	  ('DMEM-ERR (set! DMEM-ERR #t) (tm-memory-error-handler key args))
-	  ('ZERO-DIV (set! ZERO-DIV #t) (tm-zero-div-error-handler key args))))))))
+      (while
+       #t
+       (match
+	(catch 'tm-error
+	       (lambda () (fetch-execute-cycle IMEM DMEM REGS index-pc))
+	       (lambda (key . args) (car args)))
+	('HALT (display "PROGRAM HALTED\n") (break))
+	('IMEM-ERR (display "IMEM-ERR\n") (break))
+	('DMEM-ERR (display "DMEM-ERR\n") (break))
+	('ZERO-DIV (display "ZERO-DIV\n") (break))
+	(_ (continue)))))))
 
 (tiny-machine)

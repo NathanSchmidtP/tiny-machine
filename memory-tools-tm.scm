@@ -57,13 +57,6 @@
 	       (lambda (v) (artificial-overflow v memory-width))
 	       'DMEM-ERR))
 
-(define (tm-memory-error-handler error-key error-info)
-  (display (car error-info) (current-error-port))
-  (display " at address " (current-error-port))
-  (display (cadr error-info) (current-error-port))
-  (newline (current-error-port)))
-
 (export artificial-overflow
 	make-instruction-memory
-	make-data-memory
-	tm-memory-error-handler)
+	make-data-memory)

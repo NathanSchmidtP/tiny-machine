@@ -54,11 +54,4 @@
    ('JGE (when   (>= (regs 'read (R1)) 0) (regs 'write PC (ADDRESS)))))
   (i 'opcode))
 
-(define (tm-zero-div-error-handler error-key error-info)
-  (display (car error-info) (current-error-port))
-  (display " at instruction " (current-error-port))
-  (display (cadr error-info) (current-error-port))
-  (newline (current-error-port)))
-
-(export fetch-execute-cycle
-	tm-zero-div-error-handler)
+(export fetch-execute-cycle)
