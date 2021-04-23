@@ -88,10 +88,8 @@ anything < . *
   (define (at-bp?) (bps 'is-bp? (REGS 'read index-pc)))
   (define prompt-str
     (if (getlogin) (string-append (getlogin) "@(TM)> ") "@(TM)> "))
-  (let tm-interactive-loop
-      ((line-in (match-pattern line (readline prompt-str))))
-    (define (read-loop)
-      (tm-interactive-loop (match-pattern line (readline prompt-str))))
+  (define (read-loop)
+    (define line-in (match-pattern line (readline prompt-str)))
     (define (exec-loop N bp-func else-func)
       (when (> N 0)
 	(let ((ret (step-func)))
@@ -143,6 +141,7 @@ anything < . *
        ('load (load-tm-file))
        ('quit (display "Exiting TM\n") (exit))
        (_ (write (peg:tree line-in)) (newline)))
-      (read-loop))))
+      (read-loop)))
+  (read-loop))
 
 (export tm-interactive)
