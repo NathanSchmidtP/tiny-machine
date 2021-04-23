@@ -42,14 +42,19 @@
      (('bound-error? address) (bound-error? address)))))
     
 (define (make-instruction-memory memory-length)
-  (make-memory memory-length
-	       '((instruction-type register-only)
-		 (opcode HALT)
-		 (r1 0)
-		 (r2 0)
-		 (r3 0))
-	       values
-	       'IMEM-ERR))
+  (let ((IMEM (make-memory memory-length
+			   '((instruction-type . register-only)
+			     (opcode . HALT)
+			     (r1 . 0)
+			     (r2 . 0)
+			     (r3 . 0))
+			   values
+			   'IMEM-ERR)))
+    (let imem-address-loop ((i 0))
+      (when (< i (IMEM 'length))
+	(IMEM 'write i (cons (cons 'address i) (IMEM 'read i)))
+	(imem-address-loop (1+ i))))
+    IMEM))
 
 (define (make-data-memory memory-length memory-width)
   (make-memory memory-length

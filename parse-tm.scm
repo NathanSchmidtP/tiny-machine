@@ -49,12 +49,12 @@ erroneous <-- (! NL .) * NL
      (('instruction address (instruction-type . type-attributes))
       (append (list 'instruction
 		    (convert-instruction address)
-		    (list 'instruction-type instruction-type))
+		    (cons 'instruction-type instruction-type))
 	      (map convert-instruction type-attributes)))
      (((or 'address 'offset 'r1 'r2 'r3) address)
-      (list (car i) (string->number address)))
+      (cons (car i) (string->number address)))
      (((or 'r-opcode 'm-opcode) opcode)
-      (list 'opcode (string->symbol opcode)))
+      (cons 'opcode (string->symbol opcode)))
      (_ i))) ; Allows non-instruction lines to pass through unchanged.
   (map convert-instruction p))
 
@@ -70,7 +70,7 @@ erroneous <-- (! NL .) * NL
       #f))
 
 (define (instruction->address-value-pair i)
-  (cons (cadr (assq 'address (cdr i))) (cdr i)))
+  (cons (cdr (assq 'address (cdr i))) (cdr i)))
 
 (define (tm-program->address-value-pairs p)
   (map instruction->address-value-pair

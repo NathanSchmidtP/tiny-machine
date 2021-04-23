@@ -19,7 +19,7 @@
 
 (define (fetch-execute-cycle imem dmem regs PC)
   (define instruction (imem 'read (regs 'read PC)))
-  (define (i attribute-sym) (cadr (assq attribute-sym instruction)))
+  (define (i attribute-sym) (cdr (assq attribute-sym instruction)))
   (define (R1) (i 'r1))
   (define (R2) (i 'r2))
   (define (R3) (i 'r3))
