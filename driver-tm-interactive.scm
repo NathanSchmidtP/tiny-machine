@@ -106,11 +106,26 @@ anything < . *
 	       (_ (cond ((at-bp?) (display "Hit breakpoint\n") step-ret)
 			(else (step-loop (1- n)))))))
 	    #f)))
+    (define (continue-exec N)
+      (let continue-loop ((n N))
+	(if (>= n 0)
+	    (let ((step-ret (step-func)))
+	      (count-ops 'increment step-ret)
+	      (match
+	       step-ret
+	       ((or 'HALT 'IMEM-ERR 'DMEM-ERR 'ZERO-DIV)
+		(display step-ret) (newline)
+		step-ret)
+	       (_ (cond ((at-bp?)
+			 (display "Hit breakpoint\n")
+			 (continue-loop (1- n)))
+			(else (continue-loop n))))))
+	    #f)))
     (if line-in
 	(match
 	 (peg:tree line-in)
-	 ('continue (tm-go step-func))
-	 (('continue ('N N)) (tm-go step-func))
+	 ('continue (continue-exec 0) (exec-loop))
+	 (('continue ('N N)) (continue-exec (string->number N)) (exec-loop))
 	 ('step (step 1) (exec-loop))
 	 (('step ('N N)) (step (string->number N)) (exec-loop))
 	 ((or ('print "b") 'breakpoint)
