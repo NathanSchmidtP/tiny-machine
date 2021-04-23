@@ -49,7 +49,7 @@ erroneous <-- (! NL .) * NL
      (('instruction address (instruction-type . type-attributes))
       (append (list 'instruction
 		    (convert-instruction address)
-		    (cons 'instruction-type instruction-type))
+		    (cons 'type instruction-type))
 	      (map convert-instruction type-attributes)))
      (((or 'address 'offset 'r1 'r2 'r3) address)
       (cons (car i) (string->number address)))

@@ -77,7 +77,7 @@ OPTIONS
 	 (index-pc    (string->number (option-ref options    'pc-index    "7")))
 	 (IMEM (make-instruction-memory imem-length))
 	 (DMEM (make-data-memory dmem-length dmem-width))
-	 (REGS (make-data-memory regs-length regs-width))
+	 (REGS (make-register-memory regs-length regs-width))
 	 (non-option-args (option-ref options '() #f))
 	 (input-tm-file (and (not (null? non-option-args))
 			     (read-tm-file (car non-option-args)))))
@@ -86,7 +86,7 @@ OPTIONS
 	     (lambda () (fetch-execute-cycle IMEM DMEM REGS index-pc))
 	     (lambda (key . args) args)))
 
-    (DMEM 'write 0 (1- (DMEM 'length)))
+;;;    (DMEM 'write 0 (1- (DMEM 'length)))
 
     (unless (null? non-option-args)
       (let write-args-to-DMEM
