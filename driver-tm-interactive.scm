@@ -71,12 +71,15 @@ anything < . *
   (define (add-breakpoints! bps)
     (set! breakpoints (merge breakpoints (sort bps <) <))
     (dedupe-breakpoints!))
+  (define (delete-breakpoints! bps)
+    (set! breakpoints (filter (lambda (bp) (not (memv bp bps))) breakpoints)))
   (define (breakpoint? bp) (memv bp breakpoints))
   (lambda args
     (match
      args
      (('is-bp? bp) (breakpoint? bp))
      (('add bps ...) (add-breakpoints! bps))
+     (('delete bps ...) (delete-breakpoints! bps))
      (('return) breakpoints))))
 
 (define (tm-interactive step-func IMEM DMEM REGS index-pc)
@@ -141,6 +144,9 @@ anything < . *
 	  (exec-loop exec-result))
 	 (('breakpoint ('N n))
 	  (bps 'add (string->number n))
+	  (exec-loop exec-result))
+	 (('delete-breakpoint ('N n))
+	  (bps 'delete (string->number n))
 	  (exec-loop exec-result))
 	 ('quit (display "Exiting TM\n") exec-result)
 	 (_ (write (peg:tree line-in)) (newline) (exec-loop exec-result)))
