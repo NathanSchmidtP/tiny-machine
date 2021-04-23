@@ -76,6 +76,11 @@ erroneous <-- (! NL .) * NL
   (map instruction->address-value-pair
        (filter (lambda (line) (eq? 'instruction (car line))) p)))
 
+(define (tm-opcode? opcode)
+  (memq opcode
+	'(IN OUT ADD SUB MUL DIV HALT LDC LDA LD ST JEQ JNE JLT JLE JGT JGE)))
+
 (export read-tm-file
+	tm-opcode?
 	instruction->address-value-pair
 	tm-program->address-value-pairs)

@@ -15,7 +15,7 @@
 
 (define-module (time-tm))
 
-(use-modules (ice-9 match))
+(use-modules (ice-9 match) (parse-tm))
 
 (define (make-opcode-iterator)
   (define opcode-count
@@ -23,7 +23,8 @@
 	 '(IN OUT ADD SUB MUL DIV HALT LDC LDA LD ST JEQ JNE JLT JLE JGT JGE)))
 
   (define (opcode-increment opcode)
-    (assq-set! opcode-count opcode (1+ (cdr (assq opcode opcode-count)))))
+    (when (tm-opcode? opcode)
+      (assq-set! opcode-count opcode (1+ (cdr (assq opcode opcode-count))))))
 
   (lambda args
     (match
