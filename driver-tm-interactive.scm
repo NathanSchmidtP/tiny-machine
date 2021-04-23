@@ -17,13 +17,13 @@
 
 (use-modules
  (ice-9 peg)
+ (ice-9 ftw)
  (ice-9 match)
  (ice-9 format)
  (ice-9 readline)
  (time-tm)
  (parse-tm))
 
-;;; NOTE: file-name does not encompass all legal POSIX filenames.
 (define-peg-string-patterns
   "line <- ( WS command WS ) / invalid
 command <- continue / step / print / clear / breakpoint / delete-breakpoint / watch / set / jump / load / help / quit
@@ -45,9 +45,8 @@ set <-- set-str WS ( 'r' / 'd' / 'i' ) [ \t]+ A [ \t]+ V
 set-str < 'set'
 jump <-- jump-str WS A
 jump-str < 'jump' / 'j'
-load <-- load-str WS file-name
+load <-- load-str
 load-str < 'load' / 'l'
-file-name <- ( [a-z] / [A-Z] / [0-9] / '.' ) +
 help <-- help-str
 help-str < 'help' / 'h'
 quit <-- quit-str
@@ -106,6 +105,18 @@ anything < . *
     (define (step-tm N) (exec-loop N (lambda (n) 0) (lambda (n) (1- n))))
     (define (continue-tm N)
       (exec-loop (1+ N) (lambda (n) (1- n)) (lambda (n) n)))
+    (define (load-tm-file)
+      (define (regular-file? name-str)
+	(eq? 'regular (stat:type (stat name-str))))
+      (with-readline-completion-function
+       (make-completion-function (scandir "./" regular-file?))
+       (lambda ()
+	 (let* ((filename-str (readline "Enter TM file: "))
+		(file-str (read-tm-file (car (string-tokenize filename-str))))
+		(avp (if file-str (tm-program->address-value-pairs file-str) #f)))
+	   (when avp
+	     (for-each (lambda (i) (IMEM 'write (car i) (cdr i))) avp)
+	     (format #t "Read in file ~a to IMEM~%" filename-str))))))
     (when line-in
       (match
        (peg:tree line-in)
@@ -129,6 +140,7 @@ anything < . *
 	      (when (< i N) (print-loop (1+ i)))))))
        (('breakpoint ('N n)) (bps 'add (string->number n)))
        (('delete-breakpoint ('N n)) (bps 'delete (string->number n)))
+       ('load (load-tm-file))
        ('quit (display "Exiting TM\n") (exit))
        (_ (write (peg:tree line-in)) (newline)))
       (read-loop))))
