@@ -37,6 +37,7 @@
       (when (< a memory-length)
 	(write-memory a (clear-func a))
 	(clear-memory-loop (1+ a)))))
+  (clear-memory)
   (lambda memory-operation
     (match
      memory-operation
@@ -49,19 +50,15 @@
 (define (make-instruction-memory memory-length)
   (define halt '((type . register-only) (opcode . HALT) (r1 . 0) (r2 . 0) (r3 . 0)))
   (define (imem-clear a) (cons (cons 'address a) halt))
-  (let ((IMEM (make-memory memory-length halt values 'IMEM-ERR imem-clear)))
-    (IMEM 'clear)
-    IMEM))
+  (make-memory memory-length halt values 'IMEM-ERR imem-clear))
 
 (define (make-int-memory memory-length memory-width first-value)
   (define (int-clear a) (if (> a 0) 0 first-value))
-  (let ((int-mem (make-memory memory-length
-			      0
-			      (lambda (v) (artificial-overflow v memory-width))
-			      'DMEM-ERR
-			      int-clear)))
-    (int-mem 'clear)
-    int-mem))
+  (make-memory memory-length
+	       0
+	       (lambda (v) (artificial-overflow v memory-width))
+	       'DMEM-ERR
+	       int-clear))
 
 (define (make-data-memory memory-length memory-width)
   (make-int-memory memory-length memory-width (1- memory-length)))

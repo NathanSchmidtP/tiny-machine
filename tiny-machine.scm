@@ -86,8 +86,6 @@ OPTIONS
 	     (lambda () (fetch-execute-cycle IMEM DMEM REGS index-pc))
 	     (lambda (key . args) args)))
 
-;;;    (DMEM 'write 0 (1- (DMEM 'length)))
-
     (unless (null? non-option-args)
       (let write-args-to-DMEM
 	  ((argc 1)
