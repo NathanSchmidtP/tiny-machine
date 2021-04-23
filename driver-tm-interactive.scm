@@ -28,9 +28,9 @@
   "line <- ( WS command WS ) / invalid
 command <- continue / step / print / clear / breakpoint / delete-breakpoint / watch / set / jump / load / help / quit
 continue <-- continue-str WS N?
-continue-str < 'continue' / 'c'
+continue-str < 'continue' / ( 'c' ! 'l' )
 step <-- step-str WS N?
-step-str < 'step' / 's'
+step-str < 'step' / ( 's' ! 'e' )
 print <-- print-str WS ((( 'r' / 'd' / 'i' ) delim-ws A delim-ws N ) / 'b' )
 print-str < 'print' / 'p'
 clear <-- clear-str WS ( 'a' / 'r' / 'd' / 'i' / 'b' )
@@ -41,8 +41,8 @@ delete-breakpoint <-- delete-str WS N
 delete-str < 'delete' / 'k'
 watch <-- watch-str WS N
 watch-str < 'watch' / 'w'
-set <-- set-str WS ( 'r' / 'd' / 'i' ) [ \t]+ A [ \t]+ V
-set-str < 'set'
+set <-- set-str WS ((( 'r' / 'd' ) WS A delim-ws V ) / 'i' )
+set-str < 'set' / 'S'
 jump <-- jump-str WS A
 jump-str < 'jump' / 'j'
 load <-- load-str
@@ -141,6 +141,11 @@ anything < . *
        (('clear s) ((match s ("i" IMEM) ("d" DMEM) ("r" REGS) ("b" bps)) 'clear))
        (('breakpoint ('N n)) (bps 'add (string->number n)))
        (('delete-breakpoint ('N n)) (bps 'delete (string->number n)))
+       (('set s ('A a) ('V v))
+	(let ((A (string->number a))
+	      (V (string->number v))
+	      (MEM (match s ("d" DMEM) ("r" REGS))))
+	  (if (MEM 'bound-error? A) (display "bound error\n") (MEM 'write A V))))
        ('load (load-tm-file))
        ('quit (display "Exiting TM\n") (exit))
        (_ (write (peg:tree line-in)) (newline)))
