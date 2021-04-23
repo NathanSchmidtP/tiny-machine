@@ -41,7 +41,7 @@ delete-breakpoint <-- delete-str WS N
 delete-str < 'delete' / 'k'
 watch <-- watch-str WS N
 watch-str < 'watch' / 'w'
-set <-- set-str WS ((( 'r' / 'd' ) WS A delim-ws V ) / 'i' )
+set <-- set-str WS ((( 'r' / 'd' ) WS A delim-ws V ) / ( 'b' WS N ) / 'i' )
 set-str < 'set' / 'S'
 jump <-- jump-str WS A
 jump-str < 'jump' / 'j'
@@ -116,6 +116,14 @@ anything < . *
 	   (when avp
 	     (for-each (lambda (i) (IMEM 'write (car i) (cdr i))) avp)
 	     (format #t "Read in file ~a to IMEM~%" filename-str))))))
+    (define (set-instruction)
+      (let* ((instruction-line (readline "Enter instruction: "))
+	     (avps (read-tm-line instruction-line)))
+	(if (and avps (not (or (null? avps)
+			       (null? (car avps))
+			       (IMEM 'bound-error? (car (car avps))))))
+	    (IMEM 'write (car (car avps)) (cdr (car avps)))
+	    (begin (display "Error reading instruction\n") (set-instruction)))))
     (when line-in
       (match
        (peg:tree line-in)
@@ -139,13 +147,14 @@ anything < . *
 	      (when (< i N) (print-loop (1+ i)))))))
        (('clear "a") (for-each (lambda (m) (m 'clear)) '(IMEM DMEM REGS bps)))
        (('clear s) ((match s ("i" IMEM) ("d" DMEM) ("r" REGS) ("b" bps)) 'clear))
-       (('breakpoint ('N n)) (bps 'add (string->number n)))
+       ((or ('breakpoint ('N n)) ('set "b" ('N n))) (bps 'add (string->number n)))
        (('delete-breakpoint ('N n)) (bps 'delete (string->number n)))
        (('set s ('A a) ('V v))
 	(let ((A (string->number a))
 	      (V (string->number v))
 	      (MEM (match s ("d" DMEM) ("r" REGS))))
 	  (if (MEM 'bound-error? A) (display "bound error\n") (MEM 'write A V))))
+       (('set "i") (set-instruction))
        ('load (load-tm-file))
        ('quit (display "Exiting TM\n") (exit))
        (_ (write (peg:tree line-in)) (newline)))
