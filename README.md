@@ -14,20 +14,16 @@ in his book
 
 ## OPTIONS
 
-#### Program Usage and Information
+| Usage and Information  |                          |
+|:-----------------------|:-------------------------|
+|```-h, --help```        | Show a help message.     |
+|```-i, --interactive``` | Run in interactive mode. |
 
-`-h, --help`        Show a help message.
-
-####  Modifying Default Memory Constraints
-
-`--length-imem n`     Number of words, `n`, allocated for instruction memory.
-
-`--length-dmem n`     Number of words, `n`, allocated for data memory.
-
-`--length-regs n`     Number of registers, `n`.
-
-`--width-dmem b`      Number of bits, `b`, for a word in data memory.
-
-`--width-regs b`      Number of bits, `b`, for a register.
-
-`--pc-index i`        Defines the register index, `i`, for the program counter.
+| Memory Constraint Options |                                                           |
+|:--------------------------|:----------------------------------------------------------|
+| ```--length-imem=<n>```   | Number of words, `n`, allocated for instruction memory.   |
+| ```--length-dmem=<n>```   | Number of words, `n`, allocated for data memory.          |
+| ```--length-regs=<n>```   | Number of registers, `n`.                                 |
+| ```--width-dmem=<b>```    | Number of bits, `b`, for a word in data memory.           |
+| ```--width-regs=<b>```    | Number of bits, `b`, for a register.                      |
+| ```--pc-index=<i>```      | Defines the register index, `i`, for the program counter. |
