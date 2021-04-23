@@ -86,6 +86,8 @@ OPTIONS
 	     (lambda () (fetch-execute-cycle IMEM DMEM REGS index-pc))
 	     (lambda (key . args) args)))
 
+    (when help-flag (display-help) (exit))
+
     (unless (null? non-option-args)
       (let write-args-to-DMEM
 	  ((argc 1)
@@ -101,11 +103,10 @@ OPTIONS
       (for-each (lambda (i) (IMEM 'write (car i) (cdr i)))
 		(tm-program->address-value-pairs input-tm-file)))
 
-    (when help-flag (display-help))
-
-    (when input-tm-file
-      (if interactive-flag
-	  (tm-interactive step-tm IMEM DMEM REGS index-pc)
-	  (tm-go step-tm)))))
+    (if interactive-flag
+	(tm-interactive step-tm IMEM DMEM REGS index-pc)
+	(if input-tm-file
+	    (tm-go step-tm)
+	    (display "No TM file specified for automated execution mode. Exiting TM.\n")))))
 
 (tiny-machine)
