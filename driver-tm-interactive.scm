@@ -33,7 +33,7 @@ step <-- step-str WS N?
 step-str < 'step' / 's'
 print <-- print-str WS ((( 'r' / 'd' / 'i' ) delim-ws A delim-ws N ) / 'b' )
 print-str < 'print' / 'p'
-clear <-- clear-str
+clear <-- clear-str WS ( 'a' / 'r' / 'd' / 'i' / 'b' )
 clear-str < 'clear' / 'C'
 breakpoint <-- breakpoint-str WS N?
 breakpoint-str < 'breakpoint' / 'b'
@@ -80,6 +80,7 @@ anything < . *
      (('is-bp? bp) (breakpoint? bp))
      (('add bps ...) (add-breakpoints! bps))
      (('delete bps ...) (delete-breakpoints! bps))
+     (('clear) (set! breakpoints (list)))
      (('return) breakpoints))))
 
 (define (tm-interactive step-func IMEM DMEM REGS index-pc)
@@ -136,6 +137,8 @@ anything < . *
 	      (unless (MEM 'bound-error? i)
 		(format #t "~5@a : ~a ~%" i (MEM 'read i)))
 	      (when (< i N) (print-loop (1+ i)))))))
+       (('clear "a") (for-each (lambda (m) (m 'clear)) '(IMEM DMEM REGS bps)))
+       (('clear s) ((match s ("i" IMEM) ("d" DMEM) ("r" REGS) ("b" bps)) 'clear))
        (('breakpoint ('N n)) (bps 'add (string->number n)))
        (('delete-breakpoint ('N n)) (bps 'delete (string->number n)))
        ('load (load-tm-file))
