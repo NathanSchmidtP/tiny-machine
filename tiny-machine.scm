@@ -100,8 +100,7 @@ OPTIONS
 		(write-args-to-DMEM argc (cdr argv)))))))
 
     (when input-tm-file
-      (for-each (lambda (i) (IMEM 'write (car i) (cdr i)))
-		(tm-program->address-value-pairs input-tm-file)))
+      (for-each (lambda (i) (IMEM 'write (car i) (cdr i))) input-tm-file))
 
     (if interactive-flag
 	(tm-interactive step-tm IMEM DMEM REGS index-pc)

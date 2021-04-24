@@ -39,56 +39,38 @@ NL < [\n]
 comment < '*' EOL-comment NL
 EOL-comment < (! NL .) *
 empty < NL *
-erroneous <-- (! NL .) * NL
+erroneous < (! NL .) * NL
 ")
 
-(define (program->assoc p)
-  (define (convert-instruction i)
+(define (program->assocs p)
+  (define (tm->assoc i)
     (match
      i
-     (('instruction address (instruction-type . type-attributes))
-      (append (list 'instruction
-		    (convert-instruction address)
-		    (cons 'type instruction-type))
-	      (map convert-instruction type-attributes)))
-     (((or 'address 'offset 'r1 'r2 'r3) address)
-      (cons (car i) (string->number address)))
-     (((or 'r-opcode 'm-opcode) opcode)
-      (cons 'opcode (string->symbol opcode)))
+     (('instruction A (type . attributes))
+      (append (list 'instruction (tm->assoc A) (cons 'type type))
+	      (map tm->assoc attributes)))
+     (((or 'address 'offset 'r1 'r2 'r3) A) (cons (car i) (string->number A)))
+     (((or 'r-opcode 'm-opcode) op) (cons 'opcode (string->symbol op)))
      (_ i))) ; Allows non-instruction lines to pass through unchanged.
-  (map convert-instruction p))
+  (map tm->assoc p))
 
-(define (tm-string->tm-assoc tm-string)
-  (let ((matched-pattern (match-pattern program tm-string)))
-    (if matched-pattern
-	(program->assoc (peg:tree matched-pattern))
-	#f)))
+(define (tm-string->index-tm-pairs tm-string)
+  (define (tm-assocs->index-tm-pairs p)
+    (map (lambda (i) (cons (cdr (assq 'address (cdr i))) (cdr i)))
+	 (filter (lambda (l) (eq? 'instruction (car l))) p)))
+  (false-if-exception
+   (tm-assocs->index-tm-pairs
+    (program->assocs
+     (peg:tree (match-pattern program (format #f "~a~%" tm-string)))))))
 
-(define (read-tm-file file-name)
-  (if (file-exists? file-name)
-      (tm-string->tm-assoc (call-with-input-file file-name get-string-all))
+(define (read-tm-file filename)
+  (if (file-exists? filename)
+      (tm-string->index-tm-pairs (call-with-input-file filename get-string-all))
       #f))
 
-(define (instruction->address-value-pair i)
-  (cons (cdr (assq 'address (cdr i))) (cdr i)))
+(define (tm-opcode? o)
+  (memq o '(IN OUT ADD SUB MUL DIV HALT LDC LDA LD ST JEQ JNE JLT JLE JGT JGE)))
 
-(define (tm-program->address-value-pairs p)
-  (map instruction->address-value-pair
-       (filter (lambda (line) (eq? 'instruction (car line))) p)))
-
-(define (read-tm-line tm-string)
-  (let ((matched-line (match-pattern line (string-append tm-string "\n"))))
-    (if matched-line
-	(tm-program->address-value-pairs
-	 (program->assoc (list (peg:tree matched-line))))
-	#f)))
-
-(define (tm-opcode? opcode)
-  (memq opcode
-	'(IN OUT ADD SUB MUL DIV HALT LDC LDA LD ST JEQ JNE JLT JLE JGT JGE)))
-
-(export read-tm-file
-	read-tm-line
-	tm-opcode?
-	instruction->address-value-pair
-	tm-program->address-value-pairs)
+(export tm-string->index-tm-pairs
+	read-tm-file
+	tm-opcode?)

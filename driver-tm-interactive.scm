@@ -165,18 +165,15 @@ Exiting TM
        (make-completion-function (scandir "./" regular-file?))
        (lambda ()
 	 (let* ((filename-str (readline "Enter TM file: "))
-		(file-str (read-tm-file (car (string-tokenize filename-str))))
-		(avp (if file-str (tm-program->address-value-pairs file-str) #f)))
+		(avp (read-tm-file (car (string-tokenize filename-str)))))
 	   (when avp
 	     (for-each (lambda (i) (IMEM 'write (car i) (cdr i))) avp)
 	     (format #t "Read in file ~a to IMEM~%" filename-str))))))
     (define (set-instruction)
       (let* ((instruction-line (readline "Enter instruction: "))
-	     (avps (read-tm-line instruction-line)))
-	(if (and avps (not (or (null? avps)
-			       (null? (car avps))
-			       (IMEM 'bound-error? (car (car avps))))))
-	    (IMEM 'write (car (car avps)) (cdr (car avps)))
+	     (avps (tm-string->index-tm-pairs instruction-line)))
+	(if (and avps (not (or (null? avps) (IMEM 'bound-error? (caar avps)))))
+	    (IMEM 'write (caar avps) (cdar avps))
 	    (begin (display "Error reading instruction\n") (set-instruction)))))
     (when line-in
       (match
