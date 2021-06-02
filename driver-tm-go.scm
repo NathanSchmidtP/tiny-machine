@@ -23,7 +23,8 @@
     (match
      step-result
      ('HALT (count-ops 'increment 'HALT)
-	    (display "PROGRAM HALTED\n")
+	    (display "PROGRAM HALTED\n" (current-error-port))
+	    (count-ops 'display-time)
 	    (count-ops))
      (('IMEM-ERR . err-list) (display "Exit due to IMEM-ERR\n") (count-ops))
      (('DMEM-ERR . err-list) (display "Exit due to DMEM-ERR\n") (count-ops))
