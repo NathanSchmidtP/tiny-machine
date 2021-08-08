@@ -61,7 +61,10 @@ erroneous < (! NL .) * NL
   (false-if-exception
    (tm-assocs->index-tm-pairs
     (program->assocs
-     (peg:tree (match-pattern program (format #f "~a~%" tm-string)))))))
+     ;; PEG parsers compress lists of one object down to the object.
+     ;; The following ensures tm-strings of one instruction aren't mishandled.
+     (let ((p-tree (peg:tree (match-pattern program (format #f "~a~%" tm-string)))))
+       (if (and p-tree (eq? 'instruction (car p-tree))) (list p-tree) p-tree))))))
 
 (define (read-tm-file filename)
   (if (file-exists? filename)
