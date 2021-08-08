@@ -165,10 +165,12 @@ Exiting TM
        (make-completion-function (scandir "./" regular-file?))
        (lambda ()
 	 (let* ((filename-str (readline "Enter TM file: "))
-		(avp (read-tm-file (car (string-tokenize filename-str)))))
+		(avp (false-if-exception
+		      (read-tm-file (car (string-tokenize filename-str))))))
 	   (when avp
 	     (for-each (lambda (i) (IMEM 'write (car i) (cdr i))) avp)
-	     (format #t "Read in file ~a to IMEM~%" filename-str))))))
+	     (format #t "Read in file ~a to IMEM~%" filename-str))
+	   (unless avp (display "No file loaded.\n"))))))
     (define (set-instruction)
       (let* ((instruction-line (readline "Enter instruction: "))
 	     (avps (tm-string->index-tm-pairs instruction-line)))
@@ -203,7 +205,7 @@ Exiting TM
 	      (unless (MEM 'bound-error? i)
 		(format #t "~5@a : ~a ~%" i (MEM 'read i)))
 	      (when (< i N) (print-loop (1+ i)))))))
-       (('clear "a") (for-each (lambda (m) (m 'clear)) '(IMEM DMEM REGS bps)))
+       (('clear "a") (IMEM 'clear) (DMEM 'clear) (REGS 'clear) (bps 'clear))
        (('clear s) ((match s ("i" IMEM) ("d" DMEM) ("r" REGS) ("b" bps)) 'clear))
        ((or ('breakpoint ('N n)) ('set "b" ('N n))) (bps 'add (string->number n)))
        (('delete-breakpoint ('N n)) (bps 'delete (string->number n)))
