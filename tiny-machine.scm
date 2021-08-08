@@ -106,6 +106,7 @@ OPTIONS
 	(tm-interactive step-tm IMEM DMEM REGS index-pc)
 	(if input-tm-file
 	    (tm-go step-tm)
-	    (display "No TM file specified for automated execution mode. Exiting TM.\n")))))
+	    (display "No TM file specified for automated execution. Exiting.\n"
+		     (current-error-port))))))
 
 (tiny-machine)

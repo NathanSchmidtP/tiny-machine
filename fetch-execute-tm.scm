@@ -25,6 +25,7 @@
   (define (R3) (i 'r3))
   (define (OFFSET) (i 'offset))
   (define (ADDRESS) (+ (regs 'read (R2)) (i 'offset)))
+  (set-readline-output-port! (current-error-port))
   (regs 'write PC (1+ (regs 'read PC)))
   (match
    (i 'opcode)

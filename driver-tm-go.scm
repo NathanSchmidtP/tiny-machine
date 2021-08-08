@@ -18,17 +18,18 @@
 (use-modules (ice-9 match) (time-tm))
 
 (define (tm-go step-func)
+  (define stderr (current-error-port))
   (define count-ops (make-opcode-iterator))
   (let tm-go-loop ((step-result (step-func)))
     (match
      step-result
      ('HALT (count-ops 'increment 'HALT)
-	    (display "PROGRAM HALTED\n" (current-error-port))
+	    (display "PROGRAM HALTED\n" stderr)
 	    (count-ops 'display-time)
-	    (count-ops))
-     (('IMEM-ERR . err-list) (display "Exit due to IMEM-ERR\n") (count-ops))
-     (('DMEM-ERR . err-list) (display "Exit due to DMEM-ERR\n") (count-ops))
-     (('ZERO-DIV . err-list) (display "Exit due to ZERO-DIV\n") (count-ops))
+	    count-ops)
+     (('IMEM-ERR . err-list) (display "Exit on IMEM-ERR\n" stderr) count-ops)
+     (('DMEM-ERR . err-list) (display "Exit on DMEM-ERR\n" stderr) count-ops)
+     (('ZERO-DIV . err-list) (display "Exit on ZERO-DIV\n" stderr) count-ops)
      (_ (count-ops 'increment step-result) (tm-go-loop (step-func))))))
 
 (export tm-go)
