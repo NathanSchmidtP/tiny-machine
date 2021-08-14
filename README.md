@@ -63,6 +63,12 @@ In addition to functioning as a basic virtual machine,
 	  <dd>Show a help message.</dd>
 	  <dt><code>-i</code>, <code>--interactive</code></dt>
 	  <dd>Run in interactive mode.</dd>
+	  <dt><code>-r</code>, <code>--out-results</code></dt>
+	  <dd>Make OUT instruction print to standard output.</dd>
+	  <dt><code>-s</code>, <code>--out-steps</code></dt>
+	  <dd>Print total instructions executed to standard output.</dd>
+	  <dt><code>-t</code>, <code>--out-time</code></dt>
+	  <dd>Print opcode-weighted time of program execution to standard output.</dd>
 	</dl>
       </dd>
       <dt><h3 id="memory-constraint-options">Memory Constraint Options</h3></dt>
