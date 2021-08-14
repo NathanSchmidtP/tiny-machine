@@ -1,5 +1,5 @@
 tiny-machine: A Computer for the Tiny Machine Language
-================
+======================================================
 
 This program is a virtual machine which executes programs
 written in the Tiny Machine language, as defined by
@@ -7,82 +7,467 @@ written in the Tiny Machine language, as defined by
 in his book
 [Compiler Construction *Principles and Practice*](http://www.cs.sjsu.edu/faculty/louden/cmptext/).
 
+In addition to functioning as a basic virtual machine,
+<em>tiny-machine</em> is also intended to facilitate:
+<dl>
+  <dt>Debugging</dt>
+  <dd>
+    <p>
+      The need for a better debugging tool for TM was one of the
+      main motivating factors for writing <em>tiny-machine</em>.
+      As a result, much effort has gone into developing its debugging facilities.
+    </p>
+    <p>
+      <a href="tiny-machine-README.md#interactive-mode">Interactive Mode</a>
+      provides a number of features mirroring the functionality of
+      <a href="https://www.gnu.org/software/gdb/documentation/">GDB</a>.
+      Of particular note is the ability to read and edit all memory locations,
+      set breakpoints in Instruction Memory,
+      and execute programs in step-wise/breakpoint-wise increments.
+    </p>
+  </dd>
+  <dt>Benchmarking and Profiling</dt>
+  <dd>
+    <p>
+      <em>tiny-machine</em> enumerates the
+      instructions executed in a program per opcode.
+      By assigning a weight to each opcode, a discrete and
+      repeatable benchmark is given for timing program execution.
+    </p>
+  </dd>
+  <dt>Test Automation</dt>
+  <dd>
+    <p>
+      Test cases are easily implemented using <em>tiny-machine</em>.
+      All prompts and messages from the program are directed to standard-error,
+      allowing relevant results to be piped out to other programs for assessment.
+    </p>
+  </dd>
+</dl>
 
-## USAGE
-
-`./tiny-machine.scm [options] [TM_FILE [CLI_ARG ...]]`
-
-## OPTIONS
-
-| Usage and Information  |                          |
-|:-----------------------|:-------------------------|
-|```-h, --help```        | Show a help message.     |
-|```-i, --interactive``` | Run in interactive mode. |
-
-| Memory Constraint Options |                                                           |
-|:--------------------------|:----------------------------------------------------------|
-| ```--length-imem=<n>```   | Number of words, `n`, allocated for instruction memory.   |
-| ```--length-dmem=<n>```   | Number of words, `n`, allocated for data memory.          |
-| ```--length-regs=<n>```   | Number of registers, `n`.                                 |
-| ```--width-dmem=<b>```    | Number of bits, `b`, for a word in data memory.           |
-| ```--width-regs=<b>```    | Number of bits, `b`, for a register.                      |
-| ```--pc-index=<i>```      | Defines the register index, `i`, for the program counter. |
-
-## INTERACTIVE MODE
-
-| Interactive Commands             |                                                           |
-|:---------------------------------|:----------------------------------------------------------|
-| ```<c, continue> [N=0]```        | Continue program execution, skipping N breakpoints.       |
-| ```<s, step> [N=1]```            | Execute up to N instructions, stop for breakpoints.       |
-| ```<p, print> <b,r>```           | Print breakpoints (b) or values in registers (r).         |
-| ```<p, print> <r,d,i> (A) (N)``` | Print values of specified memory type from A to N.        |
-| ```<C, clear> <a,r,d,i,b>```     | Clear contents of selected memory/breaks, or all (a).     |
-| ```<b, breakpoint> [N]```        | Add breakpoint at N. Show active values if N not given.   |
-| ```<k, delete> (N)```            | Delete breakpoint at N, if there is one.                  |
-| ```<S, set> <r/d> (A) (V)```     | Set address A of REGS or DMEM to value V.                 |
-| ```<S, set> <b> (N)```           | Alternate syntax to add a breakpoint at N.                |
-| ```<S, set> <i>```               | Prompt for TM instruction for IMEM (same syntax as file). |
-| ```<j, jump> (A)```              | Set the value in the PC register to A.                    |
-| ```<l, load>```                  | Prompt for filename to read into IMEM.                    |
-| ```<h, help>```                  | Show this help message.                                   |
-| ```<q, quit>```                  | Quit out of TM.                                           |
-
-
-### Example Interactive Session
-
-```
-;;; Add breakpoints at instruction addresses 3, 6, and 8:
-you@(TM)> b 6
+<dl>
+  <dt><h2 id="synopsis">SYNOPSIS</h2></dt>
+  <dd><code>tiny-machine.scm</code> [ <em>options</em> ] [ <em>TM-file</em> [ <em>TM-args</em> ... ]]<br>
+    <p><em>TM-args</em> may be any integer.
+      Values too large to store in a word of data memory will still be read, but will overflow.</p>
+    <p>One TM source file, <em>TM-file</em>, may be read in from the shell.
+      The structure of an acceptable TM program is described under
+      <a href="tiny-machine-README.md#tm-definition">TM DEFINITION</a>.</p></dd>
+  <dt><h2 id="options">OPTIONS</h2></dt>
+  <dd>
+    <dl>
+      <dt><h3 id="usage-and-information">Usage and Information</h3></dt>
+      <dd>
+	<dl>
+	  <dt><code>-h</code>, <code>--help</code></dt>
+	  <dd>Show a help message.</dd>
+	  <dt><code>-i</code>, <code>--interactive</code></dt>
+	  <dd>Run in interactive mode.</dd>
+	</dl>
+      </dd>
+      <dt><h3 id="memory-constraint-options">Memory Constraint Options</h3></dt>
+      <dd>
+	<dl>
+	  <dt><code>--length-imem</code> <em>n</em></dt>
+	  <dd>Number of words, <em>n</em>, allocated for instruction memory.</dd>
+	  <dt><code>--length-dmem</code> <em>n</em></dt>
+	  <dd>Number of words, <em>n</em>, allocated for data memory.</dd>
+	  <dt><code>--length-regs</code> <em>n</em></dt>
+	  <dd>Number of registers, <em>n</em>.</dd>
+	  <dt><code>--width-dmem</code> <em>b</em></dt>
+	  <dd>Number of bits, <em>b</em>, for a word in data memory.</dd>
+	  <dt><code>--width-regs</code> <em>b</em></dt>
+	  <dd>Number of bits, <em>b</em>, per register.</dd>
+	  <dt><code>--pc-index</code> <em>i</em></dt>
+	  <dd>Sets the register at index <em>i</em> as the program counter.</dd>
+	</dl>
+      </dd>
+    </dl>
+  </dd>
+  <dt><h2 id="interactive-mode">INTERACTIVE MODE</h2></dt>
+  <dd>
+    <dl>
+      <dt><h3 id="interactive-commands">Interactive Commands</h3></dt>
+      <dd>
+	<dl>
+	  <dt><code>c</code>, <code>continue</code> [ <em>n</em> ]</dt>
+	  <dd>
+	    Continue program execution, skipping <em>n</em> breakpoints.
+	    When not specified, <em>n</em> defaults to 0.
+	  </dd>
+	  <dt><code>s</code>, <code>step</code> [ <em>n</em> ]</dt>
+	  <dd>
+	    Execute up to <em>n</em> instructions, stop for breakpoints.
+	    When not specified, <em>n</em> defaults to 1.
+	  </dd>
+	  <dt><code>p</code>, <code>print</code> <em>type</em></dt>
+	  <dd>
+	    Print all values relevant to <em>type</em>, where <em>type</em> can be:
+	    <ul>
+	      <li> <code>b</code> (all active breakpoints)</li>
+	      <li> <code>r</code> (the contents of each register)</li>
+	    </ul>
+	  </dd>
+	  <dt><code>p</code>, <code>print</code> <em>type</em> <em>a</em> <em>n</em></dt>
+	  <dd>
+	    Print values of the specified memory type from address
+	    <em>a</em> to <em>n</em>, where <em>type</em> can be:
+	    <ul>
+	      <li> <code>r</code> (register memory)</li>
+	      <li> <code>d</code> (data memory)</li>
+	      <li> <code>i</code> (instruction memory)</li>
+	    </ul>
+	  </dd>
+	  <dt><code>C</code>, <code>clear</code> <em>type</em></dt>
+	  <dd>
+	    Clear contents of selected types, where <em>type</em> can be:
+	    <ul>
+	      <li> <code>r</code> (clear register memory)</li>
+	      <li> <code>d</code> (clear data memory)</li>
+	      <li> <code>i</code> (clear instruction memory)</li>
+	      <li> <code>i</code> (clear breakpoints)</li>
+	      <li> <code>a</code> (clear all types)</li>
+	    </ul>
+	  </dd>
+	  <dt><code>b</code>, <code>breakpoint</code> [ <em>n</em> ]</dt>
+	  <dd>Add breakpoint at <em>n</em>. Show active values if <em>n</em> not given.</dd>
+	  <dt><code>k</code>, <code>delete</code> <em>n</em></dt>
+	  <dd>Delete breakpoint at <em>n</em>, if there is one.</dd>
+	  <dt><code>S</code>, <code>set</code> <em>type</em> <em>a</em> <em>v</em></dt>
+	  <dd>
+	    Set address <em>a</em> of memory region <em>type</em>
+	    to value <em>v</em>, where <em>type</em> may be:
+	    <ul>
+	      <li> <code>r</code> (register memory)</li>
+	      <li> <code>d</code> (data memory)</li>
+	    </ul>
+	  </dd>
+	  <dt><code>S</code>, <code>set</code> <code>b</code> <em>n</em></dt>
+	  <dd>Alternate syntax to add a breakpoint at <em>n</em>.</dd>
+	  <dt><code>S</code>, <code>set</code> <code>i</code></dt>
+	  <dd>
+	    Enters prompt where the user can submit a TM
+	    instruction to be written into instruction memory.
+	    Entries follow the same grammar as the
+	    <a href="tiny-machine-README.md#tm-line-grammar">
+	      instruction lines
+	    </a>
+	    of a TM file.
+	  </dd>
+	  <dt><code>j</code>, <code>jump</code> <em>a</em></dt>
+	  <dd>Set the value stored in the PC register to <em>a</em>.</dd>
+	  <dt><code>l</code>, <code>load</code></dt>
+	  <dd>
+	    Prompts the user for the name of a TM
+	    file to read into instruction memory.
+	  </dd>
+	  <dt><code>h</code>, <code>help</code></dt>
+	  <dd>Show a help message listing these commands.</dd>
+	  <dt><code>q</code>, <code>quit</code></dt>
+	  <dd>Quit out of TM.</dd>
+	</dl>
+      </dd>
+      <dt><h3 id="example-interactive-session">Example Interactive Session</h3></dt>
+      <dd>
+	Add breakpoints at instruction memory addresses 3, 6, and 8:
+	<pre>
+<code>you@(TM)> b 6
 you@(TM)> b 3
-you@(TM)> b 8
-;;; Display current breakpoints:
-you@(TM)> b
+you@(TM)> b 8</code>
+	</pre>
+	Display current breakpoints:
+	<pre>
+<code>you@(TM)> b
 Active breakpoints:
 3
 6
-8
-;;; Set DMEM address 1 to 4:
-you@(TM)> S d 1 4
-;;; Continue program execution,
-;;; skipping the first encountered breakpoint:
-you@(TM)> c 1
+8</code>
+	</pre>
+	Set the value of data memory address 1 to 4:
+	<pre>
+<code>you@(TM)> S d 1 4</code>
+	</pre>
+	Continue program execution, skipping the first encountered breakpoint:
+	<pre>
+<code>you@(TM)> c 1
 Hit breakpoint at address 3
-Hit breakpoint at address 6
-;;; Show the state of the registers:
-you@(TM)> p r
-| 0: 0 | 1: 0 | 2: 0 | 3: 0 | 4: 0 | 5: 0 | 6: 1023 | 7: 6 |
-;;; Remove the breakpoint at instruction address 8,
-;;; then display the existing breakpoints:
-you@(TM)> k 8
+Hit breakpoint at address 6</code>
+	</pre>
+	Show the state of the registers:
+	<pre>
+<code>you@(TM)> p r
+| 0: 0 | 1: 0 | 2: 0 | 3: 0 | 4: 0 | 5: 0 | 6: 1023 | 7: 6 |</code>
+	</pre>
+	Remove the breakpoint at instruction address 8,
+	then display the existing breakpoints:
+	<pre>
+<code>you@(TM)> k 8
 you@(TM)> b
 Active breakpoints:
 3
-6
-;;; Continue program execution, skipping no breakpoints:
-you@(TM)> c
+6</code>
+	</pre>
+	Continue program execution, skipping no breakpoints:
+	<pre>
+<code>you@(TM)> c
 24
-HALT
-;;; Exit the simulation:
-you@(TM)> q
-Exiting TM
-```
+HALT</code>
+	</pre>
+	Exit the simulation:
+	<pre>
+<code>you@(TM)> q
+Exiting TM</code>
+	</pre>
+      </dd>
+    </dl>
+  </dd>
+  <dt><h2 id="tm-definition">TM DEFINITION</h2></dt>
+  <dd>
+    <dl>
+      <dt><h3 id="memory-regions">Memory Regions</h3></dt>
+      <dd>
+	<dl>
+	  <dt>Instruction Memory</dt>
+	  <dd>
+	    <p>
+	      Access in documentation is abbreviated as: <strong>IMEM</strong>[ <em>address</em> ].<br>
+	      Region containing the executing TM program.
+	      Instruction Memory cannot be modified by the executing program.
+	    </p>
+	  </dd>
+	  <dt>Data Memory</dt>
+	  <dd>
+	    <p>
+	      Access in documentation abbreviated as: <strong>DMEM</strong>[ <em>address</em> ].<br>
+	      Where data is stored during program execution.
+	      Data Memory can both be read and written to by the executing program.
+	      All values of Data Memory are initialized to 0,
+	      except for the initial address,
+	      which is set to the address of the highest accessible word of Data Memory.
+	    </p>
+	  </dd>
+	  <dt>Registers</dt>
+	  <dd>
+	    <p>
+	      Access in documentation abbreviated as: <strong>REGS</strong>[ <em>address</em> ].<br>
+	      For holding data being actively manipulated.
+	      The program counter register, <strong>PC</strong>=<strong>REGS</strong>[ <em>pc</em> ],
+	      points to the next instruction to be executed from Instruction Memory.
+	      Jumping to a particular address in Instruction Memory is thus achieved
+	      by writing the address to <strong>PC</strong>.<br>
+	      The default value of <em>pc</em> is 7.
+	    </p>
+	  </dd>
+	</dl>
+      </dd>
+      <dt><h3 id="tm-file-grammar">TM File Grammar</h3></dt>
+      <dd>
+	<dl>
+	  <dt><h4 id="tm-line-grammar">TM Line Grammar</h4></dt>
+	  <dd>
+	    <p>
+	      Empty lines and lines consisting of only
+	      whitespace are marked as <em>empty</em>.
+	      Lines starting with an asterisk as their first
+	      non-whitespace character are marked as <em>comment</em>.
+	      Any lines not identified as having a valid instruction,
+	      but not fitting under <em>blank</em> or
+	      <em>comment</em> are marked as <em>erroneous</em>.
+	      On loading a file with TM source code,
+	      any line marked <em>empty</em>, <em>comment</em>,
+	      or <em>erroneous</em> is simply ignored.
+	    </p>
+	    <p>
+	      Valid <em>instruction</em> lines take the form:
+	    </p>
+	    <pre> instruction-address : instruction EOL-comment </pre>
+	    <p>
+	      Where <em>instruction-address</em> is the address the
+	      instruction will be placed at in Instruction Memory,
+	      <em>instruction</em> is a Register-Memory or Register-Only instruction,
+	      and <em>EOL-comment</em> (optional) is any text (assumed to be a comment)
+	      placed after the instruction and before a newline.
+	    </p>
+	    <p>
+	      Whitespace is only needed to delimit the <em>instruction</em> and
+	      <em>EOL-comment</em> if the <em>EOL-comment</em> begins with a numeric character.
+	      Otherwise, whitespace is entirely optional, with excess whitespace being ignored.
+	    </p>
+	  </dd>
+	  <dt><h4 id="tm-instruction-grammar">TM Instruction Grammar</h4></dt>
+	  <dd>
+	    <p>
+	      Valid Register-Only instructions have the form:
+	    </p>
+	    <pre> OPCODE r1 , r2 , r3  </pre>
+	    <p>
+	      Where <em>r1</em>, <em>r2</em>,
+	      and <em>r3</em> are addresses of Registers.
+	      Whitespace as a delimiter is allowed between
+	      each non-whitespace token, but is unnecessary.
+	    </p>
+	    <p>
+	      Valid Register-Memory instructions have the form:
+	    </p>
+	    <pre> OPCODE r1 , offset ( r2 ) </pre>
+	    <p>
+	      Where <em>r1</em> and <em>r2</em> are addresses of Registers,
+	      while <em>offset</em> is an integer constant.
+	      Whitespace as a delimiter is allowed between
+	      each non-whitespace token, but is unnecessary.
+	    </p>
+	  </dd>
+	</dl>
+      </dd>
+      <dt><h3 id="register-only-instructions">Register-Only Instructions</h3></dt>
+      <dd>
+	<table>
+	  <tr>
+	    <th>Code</th>
+	    <th>Resulting Operation</th>
+	  </tr>
+	  <tr>
+	    <td><strong>HALT</strong> <em>r1</em>, <em>r2</em>, <em>r3</em></td>
+	    <td>Stops program execution. Returns control to the user.</td>
+	  </tr>
+	  <tr>
+	    <td><strong>IN</strong> <em>r1</em>, <em>r2</em>, <em>r3</em></td>
+	    <td>
+	      Reads an integer from standard input and writes
+	      it into <strong>REGS</strong>[ <em>r1</em> ].
+	    </td>
+	  </tr>
+	  <tr>
+	    <td><strong>OUT</strong> <em>r1</em>, <em>r2</em>, <em>r3</em></td>
+	    <td>Writes <strong>REGS</strong>[ <em>r1</em> ] to standard output.</td>
+	  </tr>
+	  <tr>
+	    <td><strong>ADD</strong> <em>r1</em>, <em>r2</em>, <em>r3</em></td>
+	    <td>
+	      <strong>REGS</strong>[ <em>r1</em> ]
+	      = <strong>REGS</strong>[ <em>r2</em> ]
+	      + <strong>REGS</strong>[ <em>r3</em> ]
+	    </td>
+	  </tr>
+	  <tr>
+	    <td><strong>SUB</strong> <em>r1</em>, <em>r2</em>, <em>r3</em></td>
+	    <td>
+	      <strong>REGS</strong>[ <em>r1</em> ]
+	      = <strong>REGS</strong>[ <em>r2</em> ]
+	      - <strong>REGS</strong>[ <em>r3</em> ]
+	    </td>
+	  </tr>
+	  <tr>
+	    <td><strong>MUL</strong> <em>r1</em>, <em>r2</em>, <em>r3</em></td>
+	    <td>
+	      <strong>REGS</strong>[ <em>r1</em> ]
+	      = <strong>REGS</strong>[ <em>r2</em> ]
+	      * <strong>REGS</strong>[ <em>r3</em> ]
+	    </td>
+	  </tr>
+	  <tr>
+	    <td><strong>DIV</strong> <em>r1</em>, <em>r2</em>, <em>r3</em></td>
+	    <td>
+	      <strong>REGS</strong>[ <em>r1</em> ]
+	      = <strong>REGS</strong>[ <em>r2</em> ]
+	      / <strong>REGS</strong>[ <em>r3</em> ]<br>
+	      if ( <strong>REGS</strong>[ <em>r3</em> ] == 0 ):<br>
+	      &nbsp;&nbsp;&nbsp;&nbsp;
+	      an error will be thrown.
+	    </td>
+	  </tr>
+	</table>
+      </dd>
+      <dt><h3 id="register-memory-instructions">Register-Memory Instructions</h3></dt>
+      <dd>
+	<em>address</em> = <em>offset</em> + <strong>REGS</strong>[ <em>r2</em> ]<br>
+	<table>
+	  <tr>
+	    <th>Code</th>
+	    <th>Resulting Operation</th>
+	  </tr>
+	  <tr>
+	    <td><strong>LD</strong> <em>r1</em>, <em>offset</em> ( <em>r2</em> )</td>
+	    <td>
+	      <strong>REGS</strong>[ <em>r1</em> ]
+	      = <strong>DMEM</strong>[ <em>address</em> ]<br>
+	      Loads value from Data Memory at <em>address</em>
+	      into Register <em>r1</em>.
+	    </td>
+	  </tr>
+	  <tr>
+	    <td><strong>LDA</strong> <em>r1</em>, <em>offset</em> ( <em>r2</em> )</td>
+	    <td>
+	      <strong>REGS</strong>[ <em>r1</em> ] = <em>address</em><br>
+	      Loads <em>address</em> into Register <em>r1</em>.
+	    </td>
+	  </tr>
+	  <tr>
+	    <td><strong>LDC</strong> <em>r1</em>, <em>offset</em> ( <em>r2</em> )</td>
+	    <td>
+	      <strong>REGS</strong>[ <em>r1</em> ] = <em>offset</em><br>
+	      Loads constant <em>offset</em> into Register <em>r1</em>.
+	    </td>
+	  </tr>
+	  <tr>
+	    <td><strong>ST</strong> <em>r1</em>, <em>offset</em> ( <em>r2</em> )</td>
+	    <td>
+	      <strong>DMEM</strong>[ <em>address</em> ]
+	      = <strong>REGS</strong>[ <em>r1</em> ]<br>
+	      Stores value in Register <em>r1</em> into
+	      Data Memory at <em>address</em>.
+	    </td>
+	  </tr>
+	  <tr>
+	    <td><strong>JLT</strong> <em>r1</em>, <em>offset</em> ( <em>r2</em> )</td>
+	    <td>
+	      if ( <strong>REGS</strong>[ <em>r1</em> ] &lt; 0 ):<br>
+	      &nbsp;&nbsp;&nbsp;&nbsp;
+	      <strong>REGS</strong>[ <strong>PC</strong> ] = address
+	    </td>
+	  </tr>
+	  <tr>
+	    <td><strong>JLE</strong> <em>r1</em>, <em>offset</em> ( <em>r2</em> )</td>
+	    <td>
+	      if ( <strong>REGS</strong>[ <em>r1</em> ] &lt;= 0 ):<br>
+	      &nbsp;&nbsp;&nbsp;&nbsp;
+	      <strong>REGS</strong>[ <strong>PC</strong> ] = address
+	    </td>
+	  </tr>
+	  <tr>
+	    <td><strong>JGE</strong> <em>r1</em>, <em>offset</em> ( <em>r2</em> )</td>
+	    <td>
+	      if ( <strong>REGS</strong>[ <em>r1</em> ] &gt;= 0 ):<br>
+	      &nbsp;&nbsp;&nbsp;&nbsp;
+	      <strong>REGS</strong>[ <strong>PC</strong> ] = address
+	    </td>
+	  </tr>
+	  <tr>
+	    <td><strong>JGT</strong> <em>r1</em>, <em>offset</em> ( <em>r2</em> )</td>
+	    <td>
+	      if ( <strong>REGS</strong>[ <em>r1</em> ] &gt; 0 ):<br>
+	      &nbsp;&nbsp;&nbsp;&nbsp;
+	      <strong>REGS</strong>[ <strong>PC</strong> ] = address
+	    </td>
+	  </tr>
+	  <tr>
+	    <td><strong>JEQ</strong> <em>r1</em>, <em>offset</em> ( <em>r2</em> )</td>
+	    <td>
+	      if ( <strong>REGS</strong>[ <em>r1</em> ] == 0 ):<br>
+	      &nbsp;&nbsp;&nbsp;&nbsp;
+	      <strong>REGS</strong>[ <strong>PC</strong> ] = address
+	    </td>
+	  </tr>
+	  <tr>
+	    <td><strong>JNE</strong> <em>r1</em>, <em>offset</em> ( <em>r2</em> )</td>
+	    <td>
+	      if ( <strong>REGS</strong>[ <em>r1</em> ] != 0 ):<br>
+	      &nbsp;&nbsp;&nbsp;&nbsp;
+	      <strong>REGS</strong>[ <strong>PC</strong> ] = address
+	    </td>
+	  </tr>
+	</table>
+      </dd>
+    </dl>
+  </dd>
+</dl>
