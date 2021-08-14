@@ -61,6 +61,7 @@
      (('steps opcode . opcodes)
       (apply + (map (lambda (op) (cdr (assq op opcode-count)))
 		    (cons opcode opcodes))))
+     (('time) (execution-time))
      (('increment opcode) (opcode-increment opcode))
      (_ #f))))
 

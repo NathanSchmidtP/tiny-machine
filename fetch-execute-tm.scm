@@ -17,7 +17,7 @@
 
 (use-modules (ice-9 match) (ice-9 readline))
 
-(define (fetch-execute-cycle imem dmem regs PC)
+(define (fetch-execute-cycle imem dmem regs PC out-port)
   (define instruction (imem 'read (regs 'read PC)))
   (define (i attribute-sym) (cdr (assq attribute-sym instruction)))
   (define (R1) (i 'r1))
@@ -36,7 +36,7 @@
 	  (regs 'write (R1) read-int)
 	  (read-int-loop
 	   (false-if-exception (string->number (readline "TRY AGAIN: ")))))))
-   ('OUT (display (regs 'read (R1))) (newline))
+   ('OUT (display (regs 'read (R1)) out-port) (newline out-port))
    ('ADD (regs 'write (R1) (+ (regs 'read (R2)) (regs 'read (R3)))))
    ('SUB (regs 'write (R1) (- (regs 'read (R2)) (regs 'read (R3)))))
    ('MUL (regs 'write (R1) (* (regs 'read (R2)) (regs 'read (R3)))))

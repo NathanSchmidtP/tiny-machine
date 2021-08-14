@@ -46,6 +46,10 @@ OPTIONS
 
   -i, --interactive Run TM interactively.
 
+  -r, --out-results Make OUT instruction print to standard output.
+  -s, --out-steps   Print total instructions executed to standard output.
+  -t, --out-time    Print opcode-weighted time to standard output.
+
   Modifying the default memory constraints:
   --length-imem     Number of words allocated for instruction memory.
   --length-dmem     Number of words allocated for data memory.
@@ -60,6 +64,9 @@ OPTIONS
   (let* ((option-spec
 	  `((help        (value #f) (single-char #\h))
 	    (interactive (value #f) (single-char #\i))
+	    (out-results (value #f) (single-char #\r))
+	    (out-steps   (value #f) (single-char #\s))
+	    (out-time    (value #f) (single-char #\t))
 	    (length-imem (value #t) (predicate ,str->num?))
 	    (length-dmem (value #t) (predicate ,str->num?))
 	    (length-regs (value #t) (predicate ,str->num?))
@@ -69,6 +76,9 @@ OPTIONS
 	 (options (getopt-long (command-line) option-spec))
 	 (help-flag        (option-ref options        'help #f))
 	 (interactive-flag (option-ref options 'interactive #f))
+	 (out-results-flag (option-ref options 'out-results #f))
+	 (out-steps-flag   (option-ref options   'out-steps #f))
+	 (out-time-flag    (option-ref options    'out-time #f))
 	 (imem-length (string->number (option-ref options 'length-imem "1024")))
 	 (dmem-length (string->number (option-ref options 'length-dmem "1024")))
 	 (regs-length (string->number (option-ref options 'length-regs    "8")))
@@ -83,7 +93,11 @@ OPTIONS
 			     (read-tm-file (car non-option-args)))))
     (define (step-tm)
       (catch 'tm-error
-	     (lambda () (fetch-execute-cycle IMEM DMEM REGS index-pc))
+	     (lambda () (fetch-execute-cycle
+			 IMEM DMEM REGS index-pc
+			 (if out-results-flag
+			     (current-output-port)
+			     (current-error-port))))
 	     (lambda (key . args) args)))
 
     (when help-flag (display-help) (exit))
@@ -105,7 +119,9 @@ OPTIONS
     (if interactive-flag
 	(tm-interactive step-tm IMEM DMEM REGS index-pc)
 	(if input-tm-file
-	    (tm-go step-tm)
+	    (let ((counted-ops (tm-go step-tm)))
+	      (when out-steps-flag (display (counted-ops 'steps)) (newline))
+	      (when out-time-flag  (display (counted-ops  'time)) (newline)))
 	    (display "No TM file specified for automated execution. Exiting.\n"
 		     (current-error-port))))))
 
