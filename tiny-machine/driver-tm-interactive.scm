@@ -13,16 +13,15 @@
 ;; You should have received a copy of the GNU General Public License
 ;; along with this program. If not, see https://www.gnu.org/licenses/.
 
-(define-module (driver-tm-interactive))
-
-(use-modules
- (ice-9 peg)
- (ice-9 ftw)
- (ice-9 match)
- (ice-9 format)
- (ice-9 readline)
- (time-tm)
- (parse-tm))
+(define-module (tiny-machine driver-tm-interactive)
+  #:use-module (tiny-machine time-tm)
+  #:use-module (tiny-machine parse-tm)
+  #:use-module (ice-9 peg)
+  #:use-module (ice-9 ftw)
+  #:use-module (ice-9 match)
+  #:use-module (ice-9 format)
+  #:use-module (ice-9 readline)
+  #:export (tm-interactive))
 
 (define-peg-string-patterns
   "line <- ( WS command WS ) / invalid
@@ -235,5 +234,3 @@ Exiting TM
        (_ (write (peg:tree line-in)) (newline stderr)))
       (read-loop)))
   (read-loop))
-
-(export tm-interactive)

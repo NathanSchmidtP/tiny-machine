@@ -13,9 +13,11 @@
 ;; You should have received a copy of the GNU General Public License
 ;; along with this program. If not, see https://www.gnu.org/licenses/.
 
-(define-module (parse-tm))
-
-(use-modules (ice-9 peg) (ice-9 textual-ports) (ice-9 match))
+(define-module (tiny-machine parse-tm)
+  #:use-module (ice-9 peg)
+  #:use-module (ice-9 textual-ports)
+  #:use-module (ice-9 match)
+  #:export (tm-string->index-tm-pairs read-tm-file tm-opcode?))
 
 (define-peg-string-patterns
 "program <- line * 
@@ -73,7 +75,3 @@ erroneous < (! NL .) * NL
 
 (define (tm-opcode? o)
   (memq o '(IN OUT ADD SUB MUL DIV HALT LDC LDA LD ST JEQ JNE JLT JLE JGT JGE)))
-
-(export tm-string->index-tm-pairs
-	read-tm-file
-	tm-opcode?)

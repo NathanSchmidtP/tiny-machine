@@ -13,9 +13,10 @@
 ;; You should have received a copy of the GNU General Public License
 ;; along with this program. If not, see https://www.gnu.org/licenses/.
 
-(define-module (fetch-execute-tm))
-
-(use-modules (ice-9 match) (ice-9 readline))
+(define-module (tiny-machine fetch-execute-tm)
+  #:use-module (ice-9 match)
+  #:use-module (ice-9 readline)
+  #:export (fetch-execute-cycle))
 
 (define (fetch-execute-cycle imem dmem regs PC out-port)
   (define instruction (imem 'read (regs 'read PC)))
@@ -54,5 +55,3 @@
    ('JGT (when   (>  (regs 'read (R1)) 0) (regs 'write PC (ADDRESS))))
    ('JGE (when   (>= (regs 'read (R1)) 0) (regs 'write PC (ADDRESS)))))
   (i 'opcode))
-
-(export fetch-execute-cycle)

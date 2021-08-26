@@ -13,9 +13,9 @@
 ;; You should have received a copy of the GNU General Public License
 ;; along with this program. If not, see https://www.gnu.org/licenses/.
 
-(define-module (memory-tools-tm))
-
-(use-modules (ice-9 match))
+(define-module (tiny-machine memory-tools-tm)
+  #:use-module (ice-9 match)
+  #:export (make-register-memory make-instruction-memory make-data-memory))
 
 (define (artificial-overflow x N)
   (- (bit-extract x 0 N)
@@ -65,7 +65,3 @@
 
 (define (make-register-memory memory-length memory-width)
   (make-int-memory memory-length memory-width 0))
-
-(export make-register-memory
-	make-instruction-memory
-	make-data-memory)

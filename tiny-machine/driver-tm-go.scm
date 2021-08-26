@@ -13,9 +13,10 @@
 ;; You should have received a copy of the GNU General Public License
 ;; along with this program. If not, see https://www.gnu.org/licenses/.
 
-(define-module (driver-tm-go))
-
-(use-modules (ice-9 match) (time-tm))
+(define-module (tiny-machine driver-tm-go)
+  #:use-module (tiny-machine time-tm)
+  #:use-module (ice-9 match)
+  #:export (tm-go))
 
 (define (tm-go step-func)
   (define stderr (current-error-port))
@@ -31,5 +32,3 @@
      (('DMEM-ERR . err-list) (display "Exit on DMEM-ERR\n" stderr) count-ops)
      (('ZERO-DIV . err-list) (display "Exit on ZERO-DIV\n" stderr) count-ops)
      (_ (count-ops 'increment step-result) (tm-go-loop (step-func))))))
-
-(export tm-go)

@@ -1,4 +1,5 @@
-#!/usr/bin/guile -s
+#!/usr/bin/guile \
+-e tiny-machine -s
 !#
 
 ;; tiny-machine: a computer for the Tiny Machine language
@@ -21,16 +22,21 @@
 
 (add-to-load-path (dirname (current-filename)))
 
-(use-modules
- (parse-tm)
- (memory-tools-tm)
- (fetch-execute-tm)
- (driver-tm-go)
- (driver-tm-interactive)
- (ice-9 match)
- (ice-9 getopt-long))
+;; Allows calling tiny-machine through the shell, i.e. '-e tiny-machine -s'
+(define (tiny-machine . args)
+  (apply (module-ref (resolve-module '(tiny-machine)) 'tiny-machine) args))
 
-(define (tiny-machine)
+(define-module (tiny-machine)
+  #:use-module (tiny-machine parse-tm)
+  #:use-module (tiny-machine memory-tools-tm)
+  #:use-module (tiny-machine fetch-execute-tm)
+  #:use-module (tiny-machine driver-tm-go)
+  #:use-module (tiny-machine driver-tm-interactive)
+  #:use-module (ice-9 match)
+  #:use-module (ice-9 getopt-long)
+  #:export (tiny-machine))
+
+(define (tiny-machine shell-args)
   (define (display-help)
     (display "\
 The Tiny Machine Emulator
@@ -73,7 +79,7 @@ OPTIONS
 	    (width-dmem  (value #t) (predicate ,str->num?))
 	    (width-regs  (value #t) (predicate ,str->num?))
 	    (pc-index    (value #t) (predicate ,str->num?))))
-	 (options (getopt-long (command-line) option-spec))
+	 (options (getopt-long shell-args option-spec))
 	 (help-flag        (option-ref options        'help #f))
 	 (interactive-flag (option-ref options 'interactive #f))
 	 (out-results-flag (option-ref options 'out-results #f))
@@ -124,5 +130,3 @@ OPTIONS
 	      (when out-time-flag  (display (counted-ops  'time)) (newline)))
 	    (display "No TM file specified for automated execution. Exiting.\n"
 		     (current-error-port))))))
-
-(tiny-machine)

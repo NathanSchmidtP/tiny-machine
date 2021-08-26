@@ -13,9 +13,10 @@
 ;; You should have received a copy of the GNU General Public License
 ;; along with this program. If not, see https://www.gnu.org/licenses/.
 
-(define-module (time-tm))
-
-(use-modules (ice-9 match) (parse-tm))
+(define-module (tiny-machine time-tm)
+  #:use-module (tiny-machine parse-tm)
+  #:use-module (ice-9 match)
+  #:export (make-opcode-iterator))
 
 (define (make-opcode-iterator)
   (define opcode-count
@@ -64,5 +65,3 @@
      (('time) (execution-time))
      (('increment opcode) (opcode-increment opcode))
      (_ #f))))
-
-(export make-opcode-iterator)
