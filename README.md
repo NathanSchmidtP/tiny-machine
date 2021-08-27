@@ -18,7 +18,7 @@ In addition to functioning as a basic virtual machine,
       As a result, much effort has gone into developing its debugging facilities.
     </p>
     <p>
-      <a href="tiny-machine-README.md#interactive-mode">Interactive Mode</a>
+      <a href="README.md#interactive-mode">Interactive Mode</a>
       provides a number of features mirroring the functionality of
       <a href="https://www.gnu.org/software/gdb/documentation/">GDB</a>.
       Of particular note is the ability to read and edit all memory locations,
@@ -52,7 +52,7 @@ In addition to functioning as a basic virtual machine,
       Values too large to store in a word of data memory will still be read, but will overflow.</p>
     <p>One TM source file, <em>TM-file</em>, may be read in from the shell.
       The structure of an acceptable TM program is described under
-      <a href="tiny-machine-README.md#tm-definition">TM DEFINITION</a>.</p></dd>
+      <a href="README.md#tm-definition">TM DEFINITION</a>.</p></dd>
   <dt><h2 id="options">OPTIONS</h2></dt>
   <dd>
     <dl>
@@ -155,7 +155,7 @@ In addition to functioning as a basic virtual machine,
 	    Enters prompt where the user can submit a TM
 	    instruction to be written into instruction memory.
 	    Entries follow the same grammar as the
-	    <a href="tiny-machine-README.md#tm-line-grammar">
+	    <a href="README.md#tm-line-grammar">
 	      instruction lines
 	    </a>
 	    of a TM file.
