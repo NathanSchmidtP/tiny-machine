@@ -20,7 +20,7 @@
 ;; You should have received a copy of the GNU General Public License
 ;; along with this program. If not, see https://www.gnu.org/licenses/.
 
-(add-to-load-path (dirname (current-filename)))
+(when (current-filename) (add-to-load-path (dirname (current-filename))))
 
 ;; Allows calling tiny-machine through the shell, i.e. '-e tiny-machine -s'
 (define (tiny-machine . args)
