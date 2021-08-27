@@ -476,4 +476,115 @@ Exiting TM</code>
       </dd>
     </dl>
   </dd>
+  <dt><h2 id="install">INSTALL</h2></dt>
+  <dd>
+    <p>
+      Requires <a href="https://www.gnu.org/software/guile/"><em>Gnu Guile 2.2</em></a> or higher.
+      This can be installed in Debian 10 and 11 with just:<br>
+    </p>
+    <code>sudo apt install guile</code><br><br>
+    <p>
+      For installation by use of the Makefile,
+      <a href="https://www.gnu.org/software/make/"><em>Gnu Make</em></a> is required:<br>
+    </p>
+    <code>sudo apt install make</code><br><br>
+    <dl>
+      <dt><h3 id="install-less-operation">"Install-less" Operation</h3></dt>
+      <dd>
+	<p>
+	  <em>tiny-machine.scm</em> is an executable Scheme script which invokes
+	  Guile when ran as a command in the shell. With Guile installed, it can
+	  be ran without further work. However, while not within a directory
+	  defined by the shell executable <em>$PATH</em> variable, it must be
+	  called prefixed by its path. For example:<br>
+	</p>
+	<code>user@box:~/$ Downloads/tiny-machine/tiny-machine.scm --help</code><br><br>
+	<p>
+	  If a easily movable executable is desired, running <code>make</code>
+	  in the repositories root directory without any specified targets will
+	  generate an executable bash script <em>tm</em>, which calls
+	  <em>tiny-machine.scm</em> at its location as of <em>tm</em>'s
+	  generation. Thus <em>tm</em> must be regenerated whenever the source
+	  files are moved.
+	</p>
+	<p>
+	  <em>tm</em> can be executed without specifying its path by placing it
+	  in the users local binary folder (<em>~/bin</em> or <em>~/.local/bin</em>).
+	  Running the following in the repositories root directory:<br>
+	</p>
+	<code>make install-less</code><br><br>
+	<p>
+	  will generate <em>tm</em> - if not already done -
+	  before placing it in <em>~/.local/bin</em>.
+	  <em>tm</em> will become available as soon as the user starts a
+	  new shell session. Note that these directories aren't always
+	  included in the user's <em>$PATH</em>, but that can be changed by
+	  placing the following line in the users <em>~/.bashrc</em> file:<br>
+	</p>
+	<code>PATH=$PATH:~/bin:~/.local/bin</code><br><br>
+	<p>
+	  Uninstalling <em>tm</em>, if installed through this method,
+	  just consists of running:<br>
+	</p>
+	<code>make uninstall-less</code><br><br>
+	<p>
+	  in the repositories root directory.
+	</p>
+      </dd>
+      <dt><h3 id="local-installation">Local Installation</h3></dt>
+      <dd>
+	<p>
+	  Full local installation can be carried out without super-user privileges.
+	  In the repositories root directory, type the following to install
+	  it for the current user only:<br>
+	</p>
+	<code>make install</code><br><br>
+	<p>
+	  The necessary files will be put under the users <em>~/.local/bin</em>
+	  and <em>~/.local/lib</em> folders. As <em>~/.local/bin</em> is in the
+	  user's <em>$PATH</em> variable, it is called without specifying its
+	  path once a new shell has been entered. Note that the <em>bin</em>
+	  directories may have to be added to the user's <em>$PATH</em>
+	  through the method described above.
+	  For example:<br>
+	</p>
+	<code>alyssa@knight:~/alyss-p-hackers-compiler/misc/tm-programs$ tm sqrt-iter.tm 42</code><br><br>
+	<p>
+	  To uninstall <em>tiny-machine</em>, run the following in the
+	  repositories root directory:<br>
+	</p>
+	<code>make uninstall</code><br><br>
+      </dd>
+      <dt><h3 id="system-installation">System Installation</h3></dt>
+      <dd>
+	<p>
+	  If multiple users on a given machine need to be able to run
+	  <em>tiny-machine</em>, system installation may be easier to
+	  manage from an administrative perspective. Run the following
+	  in the repositories root directory with super-user privileges:<br>
+	</p>
+	<code>make global-install</code><br><br>
+	<p>
+	  The necessary files will be placed in <em>/usr/local/bin</em> and
+	  <em>/usr/local/lib</em>, and can be ran in the same manner as shown
+	  for local installation. If installed as root, the user will also
+	  want to run:<br>
+	</p>
+	<code>make clean</code><br><br>
+	<p>
+	  with super-user privileges. This is as <em>global-tm</em> is
+	  generated during installation, to which the standard user wouldn't
+	  have write privileges.
+	</p>
+	<p>
+	  System uninstallation, then, is done with:<br>
+	</p>
+	<code>make global-uninstall</code><br><br>
+	<p>
+	  with super-user privileges,
+	  and while in the repositories root directory.
+	</p>
+      </dd>
+    </dl>
+  </dd>
 </dl>
