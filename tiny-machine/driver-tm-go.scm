@@ -14,21 +14,19 @@
 ;; along with this program. If not, see https://www.gnu.org/licenses/.
 
 (define-module (tiny-machine driver-tm-go)
-  #:use-module (tiny-machine time-tm)
   #:use-module (ice-9 match)
   #:export (tm-go))
 
-(define (tm-go step-func)
+(define (tm-go step-func timer)
   (define stderr (current-error-port))
-  (define count-ops (make-opcode-iterator))
   (let tm-go-loop ((step-result (step-func)))
     (match
      step-result
-     ('HALT (count-ops 'increment 'HALT)
+     ('HALT (timer 'increment 'HALT)
 	    (display "PROGRAM HALTED\n" stderr)
-	    (count-ops 'display-time)
-	    count-ops)
-     (('IMEM-ERR . err-list) (display "Exit on IMEM-ERR\n" stderr) count-ops)
-     (('DMEM-ERR . err-list) (display "Exit on DMEM-ERR\n" stderr) count-ops)
-     (('ZERO-DIV . err-list) (display "Exit on ZERO-DIV\n" stderr) count-ops)
-     (_ (count-ops 'increment step-result) (tm-go-loop (step-func))))))
+	    (timer 'display-time)
+	    timer)
+     (('IMEM-ERR . err-list) (display "Exit on IMEM-ERR\n" stderr) timer)
+     (('DMEM-ERR . err-list) (display "Exit on DMEM-ERR\n" stderr) timer)
+     (('ZERO-DIV . err-list) (display "Exit on ZERO-DIV\n" stderr) timer)
+     (_ (timer 'increment step-result) (tm-go-loop (step-func))))))

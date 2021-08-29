@@ -69,6 +69,12 @@ In addition to functioning as a basic virtual machine,
 	  <dd>Print total instructions executed to standard output.</dd>
 	  <dt><code>-t</code>, <code>--out-time</code></dt>
 	  <dd>Print opcode-weighted time of program execution to standard output.</dd>
+	  <dt><code>-w</code>, <code>--time-weights</code> <em>file</em></dt>
+	  <dd>
+	    Read <em>file</em> defining time spent per opcode executed for
+	    opcode-weighted time calculation. Weights are written as an alist
+	    of the form: ((OPCODE . WEIGHT) ...).
+	  </dd>
 	</dl>
       </dd>
       <dt><h3 id="memory-constraint-options">Memory Constraint Options</h3></dt>

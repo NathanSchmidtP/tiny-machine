@@ -34,6 +34,7 @@
   #:use-module (tiny-machine fetch-execute-tm)
   #:use-module (tiny-machine driver-tm-go)
   #:use-module (tiny-machine driver-tm-interactive)
+  #:use-module (tiny-machine time-tm)
   #:use-module (ice-9 match)
   #:use-module (ice-9 getopt-long)
   #:export (tiny-machine))
@@ -45,57 +46,66 @@ The Tiny Machine Emulator
 
 USAGE
 
-  ./tiny-machine.scm [options] [TM_FILE [CLI_ARG ...]]
+  tm [options] [TM_FILE [CLI_ARG ...]]
 
 OPTIONS
 
   Program usage and information: 
-  -h, --help        Show this help message.
+  -h, --help         Show this help message.
 
-  -i, --interactive Run TM interactively.
+  -i, --interactive  Run TM interactively.
 
-  -r, --out-results Make OUT instruction print to standard output.
-  -s, --out-steps   Print total instructions executed to standard output.
-  -t, --out-time    Print opcode-weighted time to standard output.
+  -r, --out-results  Make OUT instruction print to standard output.
+  -s, --out-steps    Print total instructions executed to standard output.
+  -t, --out-time     Print opcode-weighted time to standard output.
+
+  -w, --time-weights Read file defining time spent per opcode executed for
+                     opcode-weighted time calculation. Weights are written
+                     as an alist of the form: ((OPCODE . WEIGHT) ...).
 
   Modifying the default memory constraints:
-  --length-imem     Number of words allocated for instruction memory.
-  --length-dmem     Number of words allocated for data memory.
-  --length-regs     Number of registers.
+  --length-imem      Number of words allocated for instruction memory.
+  --length-dmem      Number of words allocated for data memory.
+  --length-regs      Number of registers.
 
-  --width-dmem      Number of bits for a word in data memory.
-  --width-regs      Number of bits for a register.
+  --width-dmem       Number of bits for a word in data memory.
+  --width-regs       Number of bits for a register.
 
-  --pc-index        Defines the register which acts as the program counter.
+  --pc-index         Defines the register which acts as the program counter.
 "))
   (define (str->num? s) (string-every char-set:digit s))
   (let* ((option-spec
-	  `((help        (value #f) (single-char #\h))
-	    (interactive (value #f) (single-char #\i))
-	    (out-results (value #f) (single-char #\r))
-	    (out-steps   (value #f) (single-char #\s))
-	    (out-time    (value #f) (single-char #\t))
-	    (length-imem (value #t) (predicate ,str->num?))
-	    (length-dmem (value #t) (predicate ,str->num?))
-	    (length-regs (value #t) (predicate ,str->num?))
-	    (width-dmem  (value #t) (predicate ,str->num?))
-	    (width-regs  (value #t) (predicate ,str->num?))
-	    (pc-index    (value #t) (predicate ,str->num?))))
+	  `((help         (value #f) (single-char #\h))
+	    (interactive  (value #f) (single-char #\i))
+	    (out-results  (value #f) (single-char #\r))
+	    (out-steps    (value #f) (single-char #\s))
+	    (out-time     (value #f) (single-char #\t))
+	    (time-weights (value #t) (single-char #\w))
+	    (length-imem  (value #t) (predicate ,str->num?))
+	    (length-dmem  (value #t) (predicate ,str->num?))
+	    (length-regs  (value #t) (predicate ,str->num?))
+	    (width-dmem   (value #t) (predicate ,str->num?))
+	    (width-regs   (value #t) (predicate ,str->num?))
+	    (pc-index     (value #t) (predicate ,str->num?))))
 	 (options (getopt-long shell-args option-spec))
-	 (help-flag        (option-ref options        'help #f))
-	 (interactive-flag (option-ref options 'interactive #f))
-	 (out-results-flag (option-ref options 'out-results #f))
-	 (out-steps-flag   (option-ref options   'out-steps #f))
-	 (out-time-flag    (option-ref options    'out-time #f))
+	 (help-flag        (option-ref options         'help #f))
+	 (interactive-flag (option-ref options  'interactive #f))
+	 (out-results-flag (option-ref options  'out-results #f))
+	 (out-steps-flag   (option-ref options    'out-steps #f))
+	 (out-time-flag    (option-ref options     'out-time #f))
+	 (weights-file     (option-ref options 'time-weights #f))
 	 (imem-length (string->number (option-ref options 'length-imem "1024")))
 	 (dmem-length (string->number (option-ref options 'length-dmem "1024")))
 	 (regs-length (string->number (option-ref options 'length-regs    "8")))
 	 (dmem-width  (string->number (option-ref options  'width-dmem   "64")))
 	 (regs-width  (string->number (option-ref options  'width-regs   "64")))
 	 (index-pc    (string->number (option-ref options    'pc-index    "7")))
+	 (time-weights (and weights-file (file-exists? weights-file)
+			    (with-input-from-file weights-file read)))
 	 (IMEM (make-instruction-memory imem-length))
 	 (DMEM (make-data-memory dmem-length dmem-width))
 	 (REGS (make-register-memory regs-length regs-width))
+	 (timer (make-opcode-iterator))
 	 (non-option-args (option-ref options '() #f))
 	 (input-tm-file (and (not (null? non-option-args))
 			     (read-tm-file (car non-option-args)))))
@@ -124,10 +134,9 @@ OPTIONS
     (when input-tm-file
       (for-each (lambda (i) (IMEM 'write (car i) (cdr i))) input-tm-file))
 
-    (if interactive-flag
+    (if (or interactive-flag (not input-tm-file))
 	(tm-interactive step-tm IMEM DMEM REGS index-pc)
-	(if input-tm-file
-	    (let ((counted-ops (tm-go step-tm)))
-	      (when out-steps-flag (display (counted-ops 'steps)) (newline))
-	      (when out-time-flag  (display (counted-ops  'time)) (newline)))
-	    (tm-interactive step-tm IMEM DMEM REGS index-pc)))))
+	(begin (when time-weights (timer 'weight time-weights))
+	       (tm-go step-tm timer)
+	       (when out-steps-flag (display (timer 'steps)) (newline))
+	       (when out-time-flag  (display (timer  'time)) (newline))))))
