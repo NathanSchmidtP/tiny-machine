@@ -20,7 +20,9 @@
 ;; You should have received a copy of the GNU General Public License
 ;; along with this program. If not, see https://www.gnu.org/licenses/.
 
-(when (current-filename) (add-to-load-path (dirname (current-filename))))
+(eval-when (expand load eval)
+	   (let ((cf (current-filename)))
+	     (when cf (add-to-load-path (dirname cf)))))
 
 ;; Allows calling tiny-machine through the shell, i.e. '-e tiny-machine -s'
 (define (tiny-machine . args)
