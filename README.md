@@ -47,7 +47,7 @@ In addition to functioning as a basic virtual machine,
 
 <dl>
   <dt><h2 id="synopsis">SYNOPSIS</h2></dt>
-  <dd><code>tiny-machine.scm</code> [ <em>options</em> ] [ <em>TM-file</em> [ <em>TM-args</em> ... ]]<br>
+  <dd><code>tm</code> [ <em>options</em> ] [ <em>TM-file</em> [ <em>TM-args</em> ... ]]<br>
     <p><em>TM-args</em> may be any integer.
       Values too large to store in a word of data memory will still be read, but will overflow.</p>
     <p>One TM source file, <em>TM-file</em>, may be read in from the shell.
@@ -546,9 +546,11 @@ Exiting TM</code>
 	  path once a new shell has been entered. Note that the <em>bin</em>
 	  directories may have to be added to the user's <em>$PATH</em>
 	  through the method described above.
-	  For example:<br>
 	</p>
-	<code>alyssa@knight:~/alyss-p-hackers-compiler/misc/tm-programs$ tm sqrt-iter.tm 42</code><br><br>
+	<p>
+	  An example of program usage would then be:<br>
+	</p>
+	<code>alyssa@knight:~/alyssa-p-hackers-compiler/misc/tm-programs$ tm sqrt-iter.tm 42</code><br><br>
 	<p>
 	  To uninstall <em>tiny-machine</em>, run the following in the
 	  repositories root directory:<br>
@@ -566,9 +568,9 @@ Exiting TM</code>
 	<code>make global-install</code><br><br>
 	<p>
 	  The necessary files will be placed in <em>/usr/local/bin</em> and
-	  <em>/usr/local/lib</em>, and can be ran in the same manner as shown
-	  for local installation. If installed as root, the user will also
-	  want to run:<br>
+	  under <em>/usr/share/guile/site/</em> (depending on Guile version),
+	  and can be ran in the same manner as shown for local installation.
+	  If installed as root, the user will also want to run:<br>
 	</p>
 	<code>make clean</code><br><br>
 	<p>
