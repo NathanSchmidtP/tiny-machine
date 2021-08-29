@@ -128,5 +128,4 @@ OPTIONS
 	    (let ((counted-ops (tm-go step-tm)))
 	      (when out-steps-flag (display (counted-ops 'steps)) (newline))
 	      (when out-time-flag  (display (counted-ops  'time)) (newline)))
-	    (display "No TM file specified for automated execution. Exiting.\n"
-		     (current-error-port))))))
+	    (tm-interactive step-tm IMEM DMEM REGS index-pc)))))
