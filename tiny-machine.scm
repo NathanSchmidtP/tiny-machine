@@ -55,6 +55,7 @@ OPTIONS
 
   -i, --interactive  Run TM interactively.
 
+  -q, --quiet        Limit printing of messages.
   -r, --out-results  Make OUT instruction print to standard output.
   -s, --out-steps    Print total instructions executed to standard output.
   -t, --out-time     Print opcode-weighted time to standard output.
@@ -77,6 +78,7 @@ OPTIONS
   (let* ((option-spec
 	  `((help         (value #f) (single-char #\h))
 	    (interactive  (value #f) (single-char #\i))
+	    (quiet        (value #f) (single-char #\q))
 	    (out-results  (value #f) (single-char #\r))
 	    (out-steps    (value #f) (single-char #\s))
 	    (out-time     (value #f) (single-char #\t))
@@ -106,11 +108,7 @@ OPTIONS
 			     (read-tm-file (car non-option-args)))))
     (define (step-tm)
       (catch 'tm-error
-	     (lambda () (fetch-execute-cycle
-			 IMEM DMEM REGS index-pc
-			 (if (assq 'out-results options)
-			     (current-output-port)
-			     (current-error-port))))
+	     (lambda () (fetch-execute-cycle IMEM DMEM REGS index-pc options))
 	     (lambda (key . args) args)))
 
     (when (assq 'help options) (display-help) (exit))
