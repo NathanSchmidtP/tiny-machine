@@ -41,6 +41,7 @@
   (lambda memory-operation
     (match
      memory-operation
+     (('get) memory-vec)
      (('read address) (read-memory address))
      (('write address value) (write-memory address value))
      (('clear) (clear-memory))

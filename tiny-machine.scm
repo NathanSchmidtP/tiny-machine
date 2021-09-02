@@ -37,6 +37,7 @@
   #:use-module (tiny-machine time-tm)
   #:use-module (ice-9 match)
   #:use-module (ice-9 getopt-long)
+  #:use-module (srfi srfi-43)
   #:export (tiny-machine))
 
 (define (tiny-machine shell-args)
@@ -54,6 +55,8 @@ OPTIONS
   -h, --help         Show this help message.
 
   -i, --interactive  Run TM interactively.
+
+  -l, --load-core    Load a previously dumped core file into memory.
 
   -q, --quiet        Limit printing of messages.
   -r, --out-results  Make OUT instruction print to standard output.
@@ -75,9 +78,14 @@ OPTIONS
   --pc-index         Defines the register which acts as the program counter.
 "))
   (define (str->num? s) (string-every char-set:digit s))
+  (define (str->num-op opts key def) (string->number (option-ref opts key def)))
+  (define (read-file n) (and n (file-exists? n) (with-input-from-file n read)))
+  (define (core-length region core)
+    (if core (let ((c (assq region core))) (if c (vector-length (cdr c)) 0)) 0))
   (let* ((option-spec
 	  `((help         (value #f) (single-char #\h))
 	    (interactive  (value #f) (single-char #\i))
+	    (load-core    (value #t) (single-char #\l))
 	    (quiet        (value #f) (single-char #\q))
 	    (out-results  (value #f) (single-char #\r))
 	    (out-steps    (value #f) (single-char #\s))
@@ -90,15 +98,19 @@ OPTIONS
 	    (width-regs   (value #t) (predicate ,str->num?))
 	    (pc-index     (value #t) (predicate ,str->num?))))
 	 (options (getopt-long shell-args option-spec))
-	 (weights-file     (option-ref options 'time-weights #f))
-	 (imem-length (string->number (option-ref options 'length-imem "1024")))
-	 (dmem-length (string->number (option-ref options 'length-dmem "1024")))
-	 (regs-length (string->number (option-ref options 'length-regs    "8")))
-	 (dmem-width  (string->number (option-ref options  'width-dmem   "64")))
-	 (regs-width  (string->number (option-ref options  'width-regs   "64")))
-	 (index-pc    (string->number (option-ref options    'pc-index    "7")))
-	 (time-weights (and weights-file (file-exists? weights-file)
-			    (with-input-from-file weights-file read)))
+	 (weights-file (option-ref options 'time-weights #f))
+	 (core-name    (option-ref options    'load-core #f))
+	 (core-data (read-file core-name))
+	 (ic-length (core-length 'imem core-data))
+	 (dc-length (core-length 'dmem core-data))
+	 (rc-length (core-length 'regs core-data))
+	 (imem-length (max ic-length (str->num-op options 'length-imem "1024")))
+	 (dmem-length (max dc-length (str->num-op options 'length-dmem "1024")))
+	 (regs-length (max rc-length (str->num-op options 'length-regs    "8")))
+	 (dmem-width (str->num-op options 'width-dmem "64"))
+	 (regs-width (str->num-op options 'width-regs "64"))
+	 (index-pc   (str->num-op options   'pc-index  "7"))
+	 (time-weights (read-file weights-file))
 	 (IMEM (make-instruction-memory imem-length))
 	 (DMEM (make-data-memory dmem-length dmem-width))
 	 (REGS (make-register-memory regs-length regs-width))
@@ -112,6 +124,11 @@ OPTIONS
 	     (lambda (key . args) args)))
 
     (when (assq 'help options) (display-help) (exit))
+
+    (when (or (> ic-length 0) (> dc-length 0) (> rc-length 0))
+      (vector-copy! (IMEM 'get) 0 (cdr (assq 'imem core-data)))
+      (vector-copy! (DMEM 'get) 0 (cdr (assq 'dmem core-data)))
+      (vector-copy! (REGS 'get) 0 (cdr (assq 'regs core-data))))
 
     (unless (null? non-option-args)
       (let write-args-to-DMEM
