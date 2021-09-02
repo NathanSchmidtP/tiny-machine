@@ -63,6 +63,8 @@ In addition to functioning as a basic virtual machine,
 	  <dd>Show a help message.</dd>
 	  <dt><code>-i</code>, <code>--interactive</code></dt>
 	  <dd>Run in interactive mode.</dd>
+	  <dt><code>-q</code>, <code>--quiet</code></dt>
+	  <dd>Limit printing of messages.</dd>
 	  <dt><code>-r</code>, <code>--out-results</code></dt>
 	  <dd>Make OUT instruction print to standard output.</dd>
 	  <dt><code>-s</code>, <code>--out-steps</code></dt>
