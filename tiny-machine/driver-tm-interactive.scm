@@ -140,6 +140,21 @@ HALT
 you@(TM)> q
 Exiting TM
 "))
+  (define (print-instruction instruction)
+    (match
+     (assq-ref instruction 'type)
+     ('register-only (format #f "~5@a : ~4@a ~2@a, ~3@a,  ~1@a\n"
+			     (assq-ref instruction 'address)
+			     (assq-ref instruction 'opcode)
+			     (assq-ref instruction 'r1)
+			     (assq-ref instruction 'r2)
+			     (assq-ref instruction 'r3)))
+     ('register-memory (format #f "~5@a : ~4@a ~2@a, ~3@a ( ~1@a )\n"
+			       (assq-ref instruction 'address)
+			       (assq-ref instruction 'opcode)
+			       (assq-ref instruction 'r1)
+			       (assq-ref instruction 'offset)
+			       (assq-ref instruction 'r2)))))
   (define count-ops (make-opcode-iterator))
   (define bps (make-breakpoints))
   (define (at-bp?) (bps 'is-bp? (REGS 'read index-pc)))
@@ -209,7 +224,10 @@ Exiting TM
 	  (when (<= A N)
 	    (let print-loop ((i A))
 	      (unless (MEM 'bound-error? i)
-		(format stderr "~5@a : ~a ~%" i (MEM 'read i)))
+		(match
+		 s
+		 ("i" (display (print-instruction (MEM 'read i)) stderr))
+		 (_ (format stderr "~5@a : ~a ~%" i (MEM 'read i)))))
 	      (when (< i N) (print-loop (1+ i)))))))
        (('clear "a") (IMEM 'clear) (DMEM 'clear) (REGS 'clear) (bps 'clear))
        (('clear s) ((match s ("i" IMEM) ("d" DMEM) ("r" REGS) ("b" bps)) 'clear))
