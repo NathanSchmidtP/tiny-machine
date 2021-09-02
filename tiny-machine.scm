@@ -88,11 +88,6 @@ OPTIONS
 	    (width-regs   (value #t) (predicate ,str->num?))
 	    (pc-index     (value #t) (predicate ,str->num?))))
 	 (options (getopt-long shell-args option-spec))
-	 (help-flag        (option-ref options         'help #f))
-	 (interactive-flag (option-ref options  'interactive #f))
-	 (out-results-flag (option-ref options  'out-results #f))
-	 (out-steps-flag   (option-ref options    'out-steps #f))
-	 (out-time-flag    (option-ref options     'out-time #f))
 	 (weights-file     (option-ref options 'time-weights #f))
 	 (imem-length (string->number (option-ref options 'length-imem "1024")))
 	 (dmem-length (string->number (option-ref options 'length-dmem "1024")))
@@ -113,12 +108,12 @@ OPTIONS
       (catch 'tm-error
 	     (lambda () (fetch-execute-cycle
 			 IMEM DMEM REGS index-pc
-			 (if out-results-flag
+			 (if (assq 'out-results options)
 			     (current-output-port)
 			     (current-error-port))))
 	     (lambda (key . args) args)))
 
-    (when help-flag (display-help) (exit))
+    (when (assq 'help options) (display-help) (exit))
 
     (unless (null? non-option-args)
       (let write-args-to-DMEM
@@ -134,9 +129,10 @@ OPTIONS
     (when input-tm-file
       (for-each (lambda (i) (IMEM 'write (car i) (cdr i))) input-tm-file))
 
-    (if (or interactive-flag (not input-tm-file))
-	(tm-interactive step-tm IMEM DMEM REGS index-pc)
-	(begin (when time-weights (timer 'weight time-weights))
-	       (tm-go step-tm timer)
-	       (when out-steps-flag (display (timer 'steps)) (newline))
-	       (when out-time-flag  (display (timer  'time)) (newline))))))
+    (when time-weights (timer 'weight time-weights))
+
+    (if (or (assq 'interactive options) (not input-tm-file))
+	(tm-interactive step-tm timer IMEM DMEM REGS index-pc options)
+	(begin (tm-go step-tm timer IMEM DMEM REGS index-pc options)
+	       (when (assq 'out-steps options) (display (timer 'steps)) (newline))
+	       (when (assq  'out-time options) (display (timer  'time)) (newline))))))

@@ -85,7 +85,7 @@ anything < . *
      (('clear) (set! breakpoints (list)))
      (('return) breakpoints))))
 
-(define (tm-interactive step-func IMEM DMEM REGS index-pc)
+(define (tm-interactive step-func timer IMEM DMEM REGS index-pc options)
   (define (interactive-help) (display "\
 Interactive-mode commands:
 <c, continue> [N=0]        Continue program execution, skipping N breakpoints.
