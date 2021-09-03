@@ -52,30 +52,30 @@ USAGE
 OPTIONS
 
   Program usage and information: 
-  -h, --help         Show this help message.
+  -h, --help              Show this help message and exit.
 
-  -i, --interactive  Run TM interactively.
+  -i, --interactive       Run TM interactively.
 
-  -l, --load-core    Load a previously dumped core file into memory.
+  -l, --load-core file    Load a previously dumped core from file into memory.
 
-  -q, --quiet        Limit printing of messages.
-  -r, --out-results  Make OUT instruction print to standard output.
-  -s, --out-steps    Print total instructions executed to standard output.
-  -t, --out-time     Print opcode-weighted time to standard output.
+  -q, --quiet             Limit printing of messages.
+  -r, --out-results       Make OUT instruction print to standard output.
+  -s, --out-steps         Print total instructions executed to standard output.
+  -t, --out-time          Print opcode-weighted time to standard output.
 
-  -w, --time-weights Read file defining time spent per opcode executed for
-                     opcode-weighted time calculation. Weights are written
-                     as an alist of the form: ((OPCODE . WEIGHT) ...).
+  -w, --time-weights file Read file defining time spent per opcode executed for
+                          opcode-weighted time calculation. Weights are written
+                          as an alist of the form: ((OPCODE . WEIGHT) ...).
 
   Modifying the default memory constraints:
-  --length-imem      Number of words allocated for instruction memory.
-  --length-dmem      Number of words allocated for data memory.
-  --length-regs      Number of registers.
+  --length-imem n         Number of words, n, allocated for instruction memory.
+  --length-dmem n         Number of words, n, allocated for data memory.
+  --length-regs n         Number of registers, n.
 
-  --width-dmem       Number of bits for a word in data memory.
-  --width-regs       Number of bits for a register.
+  --width-dmem b          Number of bits, b, for a word in data memory.
+  --width-regs b          Number of bits, b, for a register.
 
-  --pc-index         Defines the register which acts as the program counter.
+  --pc-index i            Sets the register at index i as the program counter.
 "))
   (define (str->num? s) (string-every char-set:digit s))
   (define (str->num-op opts key def) (string->number (option-ref opts key def)))

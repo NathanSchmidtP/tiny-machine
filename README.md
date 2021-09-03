@@ -60,11 +60,11 @@ In addition to functioning as a basic virtual machine,
       <dd>
 	<dl>
 	  <dt><code>-h</code>, <code>--help</code></dt>
-	  <dd>Show a help message.</dd>
+	  <dd>Show a help message and exit the program.</dd>
 	  <dt><code>-i</code>, <code>--interactive</code></dt>
 	  <dd>Run in interactive mode.</dd>
-	  <dt><code>-l</code>, <code>--load-core</code></dt>
-	  <dd>Load a previously dumped core file into memory.</dd>
+	  <dt><code>-l</code>, <code>--load-core</code> <em>file</em></dt>
+	  <dd>Load a previously dumped core from <em>file</em> into memory.</dd>
 	  <dt><code>-q</code>, <code>--quiet</code></dt>
 	  <dd>Limit printing of messages.</dd>
 	  <dt><code>-r</code>, <code>--out-results</code></dt>
