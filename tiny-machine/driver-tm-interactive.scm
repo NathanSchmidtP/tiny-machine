@@ -25,7 +25,8 @@
 
 (define-peg-string-patterns
   "line <- ( WS command WS ) / invalid
-command <- core / continue / step / print / clear / breakpoint / delete-breakpoint / watch / set / jump / load / help / quit
+command <- trace / core / continue / step / print / clear / breakpoint
+         / delete-breakpoint / watch / set / jump / load / help / quit
 core <-- core-str
 core-str < 'core'
 continue <-- continue-str WS N?
@@ -48,6 +49,8 @@ jump <-- jump-str WS A
 jump-str < 'jump' / 'j'
 load <-- load-str
 load-str < 'load' / 'l'
+trace <-- trace-str
+trace-str < 'trace' / 't'
 help <-- help-str
 help-str < 'help' / 'h'
 quit <-- quit-str
@@ -103,6 +106,7 @@ Interactive-mode commands:
 <j, jump> (A)              Set the value in the PC register to A.
 <l, load>                  Prompt for filename to read into IMEM.
 core                       Prompt for filename to write core-dump to.
+<t, trace>                 Toggle the printing of an instruction trace.
 <h, help>                  Show this help message.
 <q, quit>                  Quit out of TM.
 
@@ -160,6 +164,7 @@ Exiting TM
 			       (assq-ref instruction 'r2)))))
   (define count-ops (make-opcode-iterator))
   (define bps (make-breakpoints))
+  (define print-trace #f)
   (define (at-bp?) (bps 'is-bp? (REGS 'read index-pc)))
   (define (regular-file? name) (eq? 'regular (stat:type (stat name))))
   (define prompt-str
@@ -168,6 +173,8 @@ Exiting TM
     (define line-in (match-pattern line (readline prompt-str)))
     (define (exec-loop N bp-func else-func)
       (when (> N 0)
+	(when print-trace
+	  (display (print-instruction (IMEM 'read (REGS 'read index-pc))) stderr))
 	(let ((ret (step-func)))
 	  (count-ops 'increment ret)
 	  (when (at-bp?)
@@ -264,6 +271,9 @@ Exiting TM
 	      (REGS 'write index-pc A))))
        ('load (load-tm-file))
        ('core (write-core-file))
+       ('trace (set! print-trace (not print-trace))
+	       (format stderr "Trace printing is now ~a.\n"
+		       (if print-trace "on" "off")))
        ('help (interactive-help))
        ('quit (display "Exiting TM\n" stderr) (exit))
        (_ (write (peg:tree line-in)) (newline stderr)))
