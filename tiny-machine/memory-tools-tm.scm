@@ -57,7 +57,7 @@
   (define (int-clear a) (if (> a 0) 0 first-value))
   (make-memory memory-length
 	       0
-	       (lambda (v) (artificial-overflow v memory-width))
+	       (lambda (v) (artificial-overflow (truncate v) memory-width))
 	       'DMEM-ERR
 	       int-clear))
 
