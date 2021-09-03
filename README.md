@@ -63,6 +63,8 @@ In addition to functioning as a basic virtual machine,
 	  <dd>Show a help message.</dd>
 	  <dt><code>-i</code>, <code>--interactive</code></dt>
 	  <dd>Run in interactive mode.</dd>
+	  <dt><code>-l</code>, <code>--load-core</code></dt>
+	  <dd>Load a previously dumped core file into memory.</dd>
 	  <dt><code>-q</code>, <code>--quiet</code></dt>
 	  <dd>Limit printing of messages.</dd>
 	  <dt><code>-r</code>, <code>--out-results</code></dt>
@@ -174,6 +176,10 @@ In addition to functioning as a basic virtual machine,
 	  <dd>
 	    Prompts the user for the name of a TM
 	    file to read into instruction memory.
+	  </dd>
+	  <dt><code>core</code></dt>
+	  <dd>
+	    Prompts the user for the name of a file to write a core-dump to.
 	  </dd>
 	  <dt><code>h</code>, <code>help</code></dt>
 	  <dd>Show a help message listing these commands.</dd>

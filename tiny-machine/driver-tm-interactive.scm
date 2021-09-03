@@ -25,7 +25,9 @@
 
 (define-peg-string-patterns
   "line <- ( WS command WS ) / invalid
-command <- continue / step / print / clear / breakpoint / delete-breakpoint / watch / set / jump / load / help / quit
+command <- core / continue / step / print / clear / breakpoint / delete-breakpoint / watch / set / jump / load / help / quit
+core <-- core-str
+core-str < 'core'
 continue <-- continue-str WS N?
 continue-str < 'continue' / ( 'c' ! 'l' )
 step <-- step-str WS N?
@@ -100,6 +102,7 @@ Interactive-mode commands:
 <S, set> <i>               Prompt for TM instruction for IMEM (same syntax as file).
 <j, jump> (A)              Set the value in the PC register to A.
 <l, load>                  Prompt for filename to read into IMEM.
+core                       Prompt for filename to write core-dump to.
 <h, help>                  Show this help message.
 <q, quit>                  Quit out of TM.
 
@@ -158,6 +161,7 @@ Exiting TM
   (define count-ops (make-opcode-iterator))
   (define bps (make-breakpoints))
   (define (at-bp?) (bps 'is-bp? (REGS 'read index-pc)))
+  (define (regular-file? name) (eq? 'regular (stat:type (stat name))))
   (define prompt-str
     (if (getlogin) (string-append (getlogin) "@(TM)> ") "@(TM)> "))
   (define (read-loop)
@@ -178,8 +182,6 @@ Exiting TM
     (define (continue-tm N)
       (exec-loop (1+ N) (lambda (n) (1- n)) (lambda (n) n)))
     (define (load-tm-file)
-      (define (regular-file? name-str)
-	(eq? 'regular (stat:type (stat name-str))))
       (with-readline-completion-function
        (make-completion-function (scandir "./" regular-file?))
        (lambda ()
@@ -190,6 +192,20 @@ Exiting TM
 	     (for-each (lambda (i) (IMEM 'write (car i) (cdr i))) avp)
 	     (format stderr "Read file ~a to IMEM~%" filename))
 	   (unless avp (display "No file loaded.\n" stderr))))))
+    (define (write-core-file)
+      (with-readline-completion-function
+       (make-completion-function (scandir "./" regular-file?))
+       (lambda ()
+	 (let* ((file-str (readline "Write core to file: "))
+		(filename (false-if-exception (car (string-tokenize file-str)))))
+	   (when filename
+	     (format stderr "Writing core to ~a~%" filename)
+	     (with-output-to-file filename
+	       (lambda ()
+		 (write (list (cons 'imem (IMEM 'get))
+			      (cons 'dmem (DMEM 'get))
+			      (cons 'regs (REGS 'get)))))))
+	   (unless filename (display "Invalid file. Abort core-dump.\n" stderr))))))
     (define (set-instruction)
       (let* ((instruction-line (readline "Enter instruction: "))
 	     (avps (tm-string->index-tm-pairs instruction-line)))
@@ -247,6 +263,7 @@ Exiting TM
 	      (display "Bound error\n" stderr)
 	      (REGS 'write index-pc A))))
        ('load (load-tm-file))
+       ('core (write-core-file))
        ('help (interactive-help))
        ('quit (display "Exiting TM\n" stderr) (exit))
        (_ (write (peg:tree line-in)) (newline stderr)))
