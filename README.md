@@ -18,12 +18,13 @@ In addition to functioning as a basic virtual machine,
       As a result, much effort has gone into developing its debugging facilities.
     </p>
     <p>
-      <a href="README.md#interactive-mode">Interactive Mode</a>
-      provides a number of features mirroring the functionality of
+      <a href="README.md#interactive-mode">Interactive Mode</a> has a
+      number of features mirroring some of the basic functions provided by
       <a href="https://www.gnu.org/software/gdb/documentation/">GDB</a>.
       Of particular note is the ability to read and edit all memory locations,
-      set breakpoints in Instruction Memory,
-      and execute programs in step-wise/breakpoint-wise increments.
+      set breakpoints in Instruction Memory, execute programs in
+      step-wise/breakpoint-wise increments, and to export and import the
+      running programs internal state as a core-dump.
     </p>
   </dd>
   <dt>Benchmarking and Profiling</dt>
@@ -181,6 +182,8 @@ In addition to functioning as a basic virtual machine,
 	  <dd>
 	    Prompts the user for the name of a file to write a core-dump to.
 	  </dd>
+	  <dt><code>t</code>, <code>trace</code></dt>
+	  <dd>Toggle the printing of an instruction trace.</dd>
 	  <dt><code>h</code>, <code>help</code></dt>
 	  <dd>Show a help message listing these commands.</dd>
 	  <dt><code>q</code>, <code>quit</code></dt>
