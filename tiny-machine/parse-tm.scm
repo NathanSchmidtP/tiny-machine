@@ -25,10 +25,13 @@ line <- WS ( instruction / erroneous / comment / empty )
 instruction <-- address WS colon WS ( register-only / register-memory )
 address <-- [0-9]+
 colon < ':'
-register-only <-- r-opcode WS r1 WS comma WS r2 WS comma WS r3 WS EOL-comment NL
+register-only <-- r-opcode WS r1 WS comma WS r2 WS
+                  comma WS r3 WS EOL-comment NL
 r-opcode <-- 'IN' / 'OUT' / 'ADD' / 'SUB' / 'MUL' / 'DIV' / 'HALT'
-register-memory <-- m-opcode WS r1 WS comma WS offset WS lparen WS r2 WS rparen WS EOL-comment NL
-m-opcode <-- 'LDC' / 'LDA' / 'LD' / 'ST' / 'JEQ' / 'JNE' / 'JLT' / 'JLE' / 'JGT' / 'JGE'
+register-memory <-- m-opcode WS r1 WS comma WS offset WS
+                    lparen WS r2 WS rparen WS EOL-comment NL
+m-opcode <-- 'LDC' / 'LDA' / 'LD' / 'ST'
+           / 'JEQ' / 'JNE' / 'JLT' / 'JLE' / 'JGT' / 'JGE'
 lparen < '('
 rparen < ')'
 offset <-- '-' ? [0-9]+
@@ -41,7 +44,7 @@ NL < [\n]
 comment < '*' EOL-comment NL
 EOL-comment < (! NL .) *
 empty < NL *
-erroneous < (! NL .) * NL
+erroneous <-- (! NL .) * NL
 ")
 
 (define (program->assocs p)
@@ -57,9 +60,16 @@ erroneous < (! NL .) * NL
   (map tm->assoc p))
 
 (define (tm-string->index-tm-pairs tm-string)
+  (define (erroneous-tm-filter l)
+    (match
+     l
+     (('instruction . attributes) #t)
+     (('erroneous line)
+      (format (current-error-port) "Parsed erroneous TM line:\n~a\n" line) #f)
+     (_ #f)))
   (define (tm-assocs->index-tm-pairs p)
     (map (lambda (i) (cons (cdr (assq 'address (cdr i))) (cdr i)))
-	 (filter (lambda (l) (eq? 'instruction (car l))) p)))
+	 (filter erroneous-tm-filter p)))
   (false-if-exception
    (tm-assocs->index-tm-pairs
     (program->assocs
