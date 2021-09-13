@@ -21,7 +21,7 @@
 
 (define-peg-string-patterns
 "program <- line * 
-line <- WS ( instruction / erroneous / comment / empty ) 
+line <- WS ( instruction / comment / erroneous / empty )
 instruction <-- address WS colon WS ( register-only / register-memory )
 address <-- [0-9]+
 colon < ':'
@@ -39,12 +39,13 @@ r1 <-- [0-9]+
 r2 <-- [0-9]+
 r3 <-- [0-9]+
 comma < ','
+ASTR < '*'
 WS < [ \t] *
 NL < [\n]
-comment < '*' EOL-comment NL
+comment <-- WS ASTR WS (! NL .) * NL
 EOL-comment < (! NL .) *
 empty < NL *
-erroneous <-- (! NL .) * NL
+erroneous <-- (! NL .) + NL
 ")
 
 (define (program->assocs p)
